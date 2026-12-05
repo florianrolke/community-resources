@@ -1,0 +1,63 @@
+{
+ "_about": "The sound plan, read by scripts/sfx_from_events.py together with events.json. Times are the same anchors as ad.json. Every cut gets a soft swoosh automatically (the default cut rule; never a metallic tick or bell on a cut), or a shot's own 'sound' in ad.json; the cues below add the card, title, ring and end-card sounds; beds follow each shot's 'place'. Kit kinds: slam, thud, swish-in, swish-out, slide, leave, slice, zip, pop, stamp, tick (with 'step'), tile-slide, wobble, lock, boom. Extra kinds: shimmer, chime, paper, chirp, cricket, step (with 'count' and 'every'), clink, click, low-swell. 'gain' scales the sound's fixed level, 'db' sets the level directly, 'pan' is -1 left to 1 right (pan to where the graphic sits).",
+ "style": "soft",
+ "seed": 2117,
+ "cut_rule": {
+  "_note": "every cut is a soft swoosh 0.24 s early; a cut inside the same place a little quieter (gain 0.22)",
+  "same_place": ["swish-in", -0.24, 0.22]
+ },
+ "cues": [
+  {"at": "ev:CHIP[0]", "kind": "slide", "gain": 0.26, "pan": 0.5, "note": "the week chip arrives, top right"},
+  {"at": "ev:CHIP[1]", "kind": "pop", "gain": 0.16, "pan": 0.5},
+  {"at": "ev:CHIP[2]", "kind": "pop", "gain": 0.18, "pan": 0.5},
+  {"at": "ev:CHIPOUT", "kind": "swish-out", "gain": 0.10, "pan": 0.5},
+  {"at": "ev:DYK[0]-0.06", "kind": "swish-in", "gain": 0.24, "note": "Did you know? rises"},
+  {"at": "ev:DYK[-1]+0.10", "kind": "shimmer", "db": -26, "dur": 0.8, "note": "the gold rule draws"},
+  {"at": "shot:s12+0.10", "kind": "low-swell", "db": -25, "freq": 55.0, "dur": 1.2, "note": "into the attic"},
+  {"at": "ev:TAG[0]", "kind": "slide", "gain": 0.30, "pan": -0.4, "note": "AC DRAIN"},
+  {"at": "ev:TAG[1]", "kind": "pop", "gain": 0.20, "pan": -0.4, "note": "WATER LINE"},
+  {"at": "ev:TAG[2]", "kind": "pop", "gain": 0.22, "pan": -0.4, "note": "WATER HEATER"},
+  {"at": "ev:TAGOUT", "kind": "swish-out", "gain": 0.10, "pan": -0.4},
+  {"at": "ev:RING", "kind": "shimmer", "db": -25, "dur": 0.9, "note": "the countdown ring draws"},
+  {"at": "ev:RING+0.80", "kind": "thud", "gain": 0.22, "note": "the ring closes"},
+  {"at": "ev:CALL", "kind": "swish-in", "gain": 0.24, "note": "the call card"},
+  {"at": "ev:CALLOK", "kind": "pop", "gain": 0.18, "note": "connected"},
+  {"at": "ev:CALLOUT", "kind": "swish-out", "gain": 0.10},
+  {"at": "ev:DOC", "kind": "swish-in", "gain": 0.26, "note": "the documentation card"},
+  {"at": "ev:DOCROW[0]+0.10", "kind": "pop", "gain": 0.16},
+  {"at": "ev:DOCROW[1]+0.10", "kind": "pop", "gain": 0.17},
+  {"at": "ev:DOCROW[2]+0.10", "kind": "pop", "gain": 0.18},
+  {"at": "ev:DOCOUT", "kind": "swish-out", "gain": 0.10},
+  {"at": "ev:TW1[5]+0.04", "kind": "thud", "gain": 0.30, "note": "closing line 1 lands"},
+  {"at": "ev:TW2[4]+0.04", "kind": "thud", "gain": 0.32, "note": "closing line 2 lands"},
+  {"at": "ev:BIG[3]+0.04", "kind": "thud", "gain": 0.34, "note": "LIGHT lands"},
+  {"at": "ev:BIG[3]+0.06", "kind": "shimmer", "db": -27, "dur": 0.9},
+  {"at": "ev:ENDIN", "kind": "shimmer", "db": -24, "dur": 1.2},
+  {"at": "ev:ENDIN+0.14", "kind": "pop", "gain": 0.26, "note": "the logo lands"},
+  {"at": "ev:PW[-1]+0.06", "kind": "thud", "gain": 0.26, "note": "the name lands"},
+  {"at": "ev:PHONE", "kind": "slide", "gain": 0.30},
+  {"at": "ev:FACTS", "kind": "slide", "gain": 0.24},
+  {"at": "ev:BTN+0.1", "kind": "pop", "gain": 0.38},
+  {"at": "ev:CUR", "kind": "slide", "gain": 0.20, "pan": 0.4},
+  {"at": "ev:PRESS+0.02", "kind": "click", "db": -14, "pan": 0.1, "note": "the button press"}
+ ],
+ "beds": {
+  "_note": "one bed per place (a run of shots with the same 'place' in ad.json); under_voice_lu = how far under the voice. Types: hum, air, wind, fireside, evening, breeze, none.",
+  "bedroom": {"type": "air", "under_voice_lu": 31},
+  "kitchen": {"type": "air", "under_voice_lu": 31},
+  "attic": {"type": "hum", "under_voice_lu": 29},
+  "outside": {"type": "breeze", "under_voice_lu": 29},
+  "end": {"type": "evening", "under_voice_lu": 30}
+ },
+ "music": {
+  "on": true,
+  "under_voice_lu": 19,
+  "bpm": 72,
+  "open_up_at": "shot:s18",
+  "resolve_at": "shot:end",
+  "no_piano": [["shot:s17-0.2", "shot:s18-0.1"]],
+  "quieter": [["shot:s11", "shot:s16"]]
+ },
+ "cues_under_voice_lu": 14,
+ "mix_under_voice_lu": 11
+}

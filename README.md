@@ -59,6 +59,7 @@ in your own `.env`. No resource ships with credentials.
 |---|---|
 | [fable-meta-ads-factory](fable-meta-ads-factory/) | Case study + reusable pipeline: building a full Meta lead-ads campaign with an orchestrator/executor AI split, Kie AI image generation, a compliance playbook, a |
 | [ghost-blog-linkedin-content-engine-kit](ghost-blog-linkedin-content-engine-kit/) | Self-hosted Ghost content engine with YouTube repurposing, Reddit FAQ enrichment, Neo4j memory, and Ghost publishing scripts |
+| [local-service-video-ads](local-service-video-ads/) | 30 to 40 second vertical video ads for local service businesses, made from photoreal still pictures that move in code: a homeowner story, a gold "Did you know?" title, your logo in every frame, a Call Now end card, voice and sound timed from one file. Demo included, no keys needed to preview. |
 
 Every folder was its own repository until 2026-09-28; those repositories are archived and point here. New resources
 and fixes land in this repository.

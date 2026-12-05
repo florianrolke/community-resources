@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700;800&display=swap" />
+<script>window.__timelines = window.__timelines || {};</script>
+<!-- GSAP drives the one clock (studio.js). For offline renders, download this file into assets/ and point here. -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="studio.js"></script>
+<script src="timing.js"></script>
+<script src="events.js"></script>
+<style>
+  /* YOUR BRAND: set these five colors, then replace assets/logo.png and the brand text marked BRAND below.
+     --brand is the dark brand color (cards, end card), --accent the highlight (gold words, rings, the button). */
+  :root { --brand: #14244B; --brand2: #1E3769; --brandd: #0B1530; --accent: #CDA84E; --accentl: #E6C77E;
+          --ink: #10182F; --white: #FFFFFF; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--brandd); }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--brandd);
+    font-family: 'Source Sans 3', sans-serif; color: var(--white); }
+  .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+
+  /* shots: one full-frame photo each, moved by a slow camera */
+  #shots { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 0; isolation: isolate; overflow: hidden; }
+  .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; display: none; }
+  .shot img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+
+  /* grade, scrims, grain */
+  #cool { background: rgba(60, 84, 120, 1); mix-blend-mode: soft-light; opacity: 0; }
+  #warm { background: radial-gradient(ellipse 90% 60% at 60% 30%, rgba(255,205,135,1), rgba(255,175,90,0) 70%); mix-blend-mode: soft-light; opacity: .16; }
+  #vig { background: radial-gradient(ellipse 85% 62% at 50% 44%, rgba(0,0,0,0) 55%, rgba(6,10,22,.40) 100%); }
+  #scrim { background: linear-gradient(180deg, rgba(6,10,22,0) 0%, rgba(6,10,22,0) 56%, rgba(6,10,22,.34) 70%, rgba(6,10,22,.58) 100%); }
+  #topscrim { background: linear-gradient(180deg, rgba(6,10,22,.38) 0%, rgba(6,10,22,.10) 14%, rgba(6,10,22,0) 22%); }
+  #grain { left: -540px; top: -960px; width: 2160px; height: 3840px; background: url(assets/grain.png) repeat; background-size: 540px 960px;
+    opacity: .06; mix-blend-mode: overlay; }
+
+  /* the brand bug: on screen from the first frame to the last, top left, just under the platform's top safe zone */
+  #bug { position: absolute; left: 44px; top: 232px; height: 100px; padding: 12px 26px 12px 12px; border-radius: 24px; display: flex;
+    align-items: center; gap: 16px; z-index: 40;
+    background: linear-gradient(100deg, rgba(11,21,48,.80), rgba(20,36,75,.62)); box-shadow: 0 10px 30px rgba(0,0,0,.30), inset 0 0 0 1.5px rgba(205,168,78,.38); }
+  #bug img { width: 76px; height: 76px; border-radius: 15px; display: block; }
+  #bug .w1 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 34px; line-height: 1.0; color: #fff; letter-spacing: .2px; white-space: nowrap; }
+  #bug .w2 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 25px; line-height: 1.0; color: var(--accentl); margin-top: 6px; letter-spacing: .6px; white-space: nowrap; }
+
+  /* captions: word by word, heavy condensed capitals, gold key words */
+  .cap { position: absolute; left: 110px; width: 820px; text-align: center; font-family: 'Anton', sans-serif; font-weight: 400;
+    font-size: 76px; line-height: 1.08; letter-spacing: .6px; text-transform: uppercase; color: #fff; display: none;
+    text-shadow: 0 0 2px rgba(8,13,30,.9), 0 0 7px rgba(8,13,30,.65), 0 4px 18px rgba(8,13,30,.55); }
+  .cap span { display: inline-block; white-space: pre; position: relative; }
+  .cap .g { color: var(--accentl); }
+
+  /* a counter chip, top right (here: WEEK 1, WEEK 2, WEEK 3 while the stain grows) */
+  #chip { position: absolute; right: 44px; top: 250px; height: 64px; padding: 0 28px; border-radius: 32px; display: none; z-index: 21;
+    background: rgba(11,21,48,.80); box-shadow: inset 0 0 0 1.5px rgba(205,168,78,.45); transform-origin: 100% 50%;
+    font-weight: 800; font-size: 30px; letter-spacing: 4px; line-height: 64px; color: #fff; white-space: nowrap; }
+
+  /* a label with a gold stripe (here: AC DRAIN, WATER LINE, WATER HEATER in the attic) */
+  #tag { position: absolute; left: 70px; top: 1170px; height: 76px; padding: 0 30px 0 36px; border-radius: 14px; display: none; z-index: 20;
+    background: rgba(11,21,48,.86); box-shadow: 0 10px 28px rgba(0,0,0,.35), inset 0 0 0 1px rgba(205,168,78,.35); transform-origin: 0 50%;
+    font-weight: 800; font-size: 40px; letter-spacing: 3px; line-height: 76px; color: #fff; white-space: nowrap; }
+  #tag::before { content: ''; position: absolute; left: 0; top: 0; width: 8px; height: 76px; border-radius: 14px 0 0 14px; background: var(--accent); }
+
+  /* the "Did you know?" title, with a gold rule drawn from the center */
+  #dyk { position: absolute; left: 0; top: 600px; width: 1080px; text-align: center; display: none; z-index: 21;
+    font-family: 'Anton', sans-serif; font-size: 132px; line-height: 1; letter-spacing: 1.5px; color: var(--accentl);
+    text-shadow: 0 0 3px rgba(8,13,30,.85), 0 0 10px rgba(8,13,30,.55), 0 6px 26px rgba(8,13,30,.5); }
+  #dyk span { display: inline-block; white-space: pre; }
+  #dykr { position: absolute; height: 5px; width: 0; background: var(--accent); border-radius: 3px; display: none; z-index: 21; }
+  #dykbg { display: none; background: radial-gradient(ellipse 70% 12% at 50% 35%, rgba(8,13,30,.55), rgba(8,13,30,0) 100%); }
+
+  /* the countdown ring around the problem: set its center and size on the svg (data-cx, data-cy, data-rx, data-ry) */
+  #ring { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: none; z-index: 18; overflow: visible; }
+  #ring path { fill: none; stroke: var(--accentl); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+  #ring line { stroke: var(--accentl); stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+  #ring circle { fill: var(--accentl); }
+
+  /* the phone call card: calling, then connected with a running timer */
+  #call { position: absolute; left: 150px; top: 1030px; width: 780px; height: 250px; border-radius: 44px; display: none; z-index: 22;
+    background: rgba(18,22,34,.88); box-shadow: 0 22px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.10); color: #fff; }
+  #call .lg { position: absolute; left: 36px; top: 40px; width: 112px; height: 112px; border-radius: 56px; background: url(assets/logo.png) center / cover; }
+  #call .tm { position: absolute; left: 176px; top: 30px; font-weight: 700; font-size: 24px; letter-spacing: 2px; color: #9AA1B4; white-space: nowrap; }
+  #call .nm { position: absolute; left: 176px; top: 60px; font-weight: 700; font-size: 46px; letter-spacing: -.3px; white-space: nowrap; }
+  #call .ph { position: absolute; left: 176px; top: 116px; font-weight: 600; font-size: 34px; color: #C9CDD8; white-space: nowrap; }
+  #call .st { position: absolute; left: 176px; top: 172px; height: 44px; padding: 0 20px 0 44px; border-radius: 22px; font-weight: 700; font-size: 26px;
+    line-height: 44px; color: var(--accentl); background: rgba(205,168,78,.14); white-space: nowrap; }
+  #call .st i { position: absolute; left: 18px; top: 15px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+  #call .st.ok { color: #7FE0A4; background: rgba(47,181,96,.16); }
+  #call .st.ok i { background: #2FB560; }
+  #call .ctm { position: absolute; right: 44px; top: 180px; font-weight: 700; font-size: 28px; color: #C9CDD8; white-space: nowrap; }
+  #call .go { position: absolute; right: 40px; top: 54px; width: 100px; height: 100px; border-radius: 50px; background: #2FB560; }
+  #call .go svg { position: absolute; left: 24px; top: 24px; width: 52px; height: 52px; }
+
+  /* the job documentation card: the rows check off on spoken words */
+  #doc { position: absolute; left: 140px; top: 690px; width: 800px; height: 420px; border-radius: 40px; display: none; overflow: hidden; z-index: 22;
+    background: rgba(250,250,247,.96); box-shadow: 0 26px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.7); color: var(--ink); }
+  #doc .hd { position: absolute; left: 0; top: 0; width: 800px; height: 100px; background: var(--brand); }
+  #doc .hd .lg { position: absolute; left: 30px; top: 18px; width: 64px; height: 64px; border-radius: 12px; background: url(assets/logo.png) center / cover; }
+  #doc .hd .a { position: absolute; left: 112px; top: 14px; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 32px; color: #fff; white-space: nowrap; }
+  #doc .hd .b { position: absolute; left: 112px; top: 56px; font-weight: 700; font-size: 24px; letter-spacing: 3px; color: var(--accentl); white-space: nowrap; }
+  #doc .hd .c { position: absolute; right: 30px; top: 34px; font-weight: 600; font-size: 28px; color: #C5CBE0; white-space: nowrap; }
+  .row { position: absolute; left: 36px; width: 728px; height: 90px; border-top: 2px solid #E8E6E0; opacity: 0; }
+  .row .ck { position: absolute; left: 0; top: 24px; width: 42px; height: 42px; border-radius: 21px; background: var(--accent); transform: scale(0); }
+  .row .ck svg { position: absolute; left: 8px; top: 9px; width: 26px; height: 26px; }
+  .row .tx { position: absolute; left: 62px; top: 22px; font-weight: 700; font-size: 34px; white-space: nowrap; color: #2A3048; }
+  .row .tg { position: absolute; right: 0; top: 24px; height: 42px; padding: 0 18px; border-radius: 21px; font-weight: 700; font-size: 22px; line-height: 42px;
+    color: #5A4108; background: rgba(205,168,78,.22); white-space: nowrap; letter-spacing: 1px; }
+
+  /* the closing pair, in big type under the faces */
+  .bt { position: absolute; left: 110px; width: 820px; text-align: center; font-family: 'Anton', sans-serif; font-size: 88px; line-height: 1.02;
+    letter-spacing: .6px; text-transform: uppercase; color: #fff; display: none;
+    text-shadow: 0 0 3px rgba(8,13,30,.85), 0 4px 30px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.45); }
+  .bt span { display: inline-block; white-space: pre; }
+  .bt .g { color: var(--accentl); }
+  #tb1 { top: 1020px; }
+  #tb2 { top: 1220px; }
+  #twbg { display: none; background: radial-gradient(ellipse 80% 18% at 50% 62%, rgba(8,13,30,.66), rgba(8,13,30,.28) 55%, rgba(8,13,30,0) 100%); }
+
+  /* the call to action in big type */
+  #big { position: absolute; left: 110px; top: 740px; width: 820px; text-align: center; display: none; z-index: 21;
+    font-family: 'Anton', sans-serif; font-size: 172px; line-height: 1.0; letter-spacing: 1px; text-transform: uppercase; color: #fff;
+    text-shadow: 0 0 3px rgba(8,13,30,.8), 0 6px 30px rgba(8,13,30,.55); }
+  #big span { display: inline-block; white-space: pre; }
+  #big .g { color: var(--accentl); }
+
+  /* end card */
+  #endg { background: linear-gradient(180deg, rgba(11,21,48,.42) 0%, rgba(11,21,48,.62) 20%, rgba(11,21,48,.80) 34%, rgba(11,21,48,.86) 60%, rgba(11,21,48,.74) 82%, rgba(11,21,48,.66) 100%); opacity: 0; }
+  #emark { position: absolute; left: 440px; top: 470px; width: 200px; height: 200px; border-radius: 40px; display: none; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    background: url(assets/logo.png) center / cover; }
+  #ew { position: absolute; left: 0; top: 700px; width: 1080px; text-align: center; display: none; font-family: 'Playfair Display', serif; line-height: 1.0; }
+  #ew span { display: inline-block; white-space: pre; }
+  #ew .a { font-weight: 800; font-size: 112px; color: #fff; }
+  #ew .b { font-weight: 700; font-size: 80px; color: var(--accentl); margin-top: 8px; }
+  #etag { position: absolute; left: 0; top: 960px; width: 1080px; text-align: center; display: none; font-weight: 700; font-size: 30px; letter-spacing: 9px; color: var(--accentl); white-space: nowrap; }
+  #erule { position: absolute; left: 390px; top: 1022px; width: 300px; height: 3px; background: var(--accent); display: none; transform-origin: 50% 50%; }
+  #ephone { position: absolute; left: 0; top: 1050px; width: 1080px; text-align: center; display: none; font-weight: 800; font-size: 80px; letter-spacing: .5px; color: #fff; white-space: nowrap; }
+  #efacts { position: absolute; left: 0; top: 1160px; width: 1080px; text-align: center; display: none; font-weight: 700; font-size: 33px; color: #E6E8F0; white-space: nowrap; }
+  #eline { position: absolute; left: 0; top: 1220px; width: 1080px; text-align: center; display: none; font-weight: 600; font-size: 36px; color: #fff; white-space: nowrap; font-style: italic; }
+  #btn { position: absolute; left: 300px; top: 1300px; width: 480px; height: 108px; border-radius: 54px; display: none;
+    background: linear-gradient(170deg, #EFD58C, #D4B25C 58%, #C29A3E); box-shadow: 0 14px 34px rgba(0,0,0,.42);
+    text-align: center; font-weight: 800; font-size: 50px; line-height: 108px; color: var(--ink); letter-spacing: .5px; }
+  #btn svg { position: absolute; left: 70px; top: 32px; width: 44px; height: 44px; }
+  #cur { position: absolute; left: 0; top: 0; width: 84px; height: 104px; display: none; z-index: 45; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34.52" data-width="1080" data-height="1920">
+  <div id="shots"></div>
+  <div class="full" id="cool"></div>
+  <div class="full" id="warm"></div>
+  <div class="full" id="vig"></div>
+  <div class="full" id="scrim"></div>
+  <div class="full" id="topscrim"></div>
+  <div class="full" id="endg"></div>
+
+  <!-- BRAND: the bug. Replace assets/logo.png (square, about 256 px) and the two words. -->
+  <div id="bug"><img src="assets/logo.png" alt="" /><div><div class="w1">Your Company</div><div class="w2">Restoration</div></div></div>
+
+  <!-- A counter chip: one label per step (data-steps, split by |), one time per step in ad.json CHIP -->
+  <div id="chip" data-steps="WEEK 1|WEEK 2|WEEK 3"></div>
+
+  <!-- Did you know? The words come in on ad.json DYK (one time per word) -->
+  <div class="full" id="dykbg"></div>
+  <div id="dyk"><span>Did</span> <span>you</span> <span>know?</span></div>
+  <div id="dykr"></div>
+
+  <!-- A label with a gold stripe: one label per step, one time per step in ad.json TAG -->
+  <div id="tag" data-steps="AC DRAIN|WATER LINE|WATER HEATER"></div>
+
+  <!-- The countdown ring: center and radii in frame pixels; place it on the problem in your picture -->
+  <svg id="ring" viewBox="0 0 1080 1920" data-cx="540" data-cy="780" data-rx="270" data-ry="140"></svg>
+
+  <!-- BRAND: the call card (time label, name, phone) -->
+  <div id="call">
+    <div class="lg"></div>
+    <div class="tm">SAT 8:14 AM</div>
+    <div class="nm">Your Company</div>
+    <div class="ph">(555) 010-0199</div>
+    <div class="st" id="cst"><i></i><span>Calling...</span></div>
+    <div class="ctm" id="ctm"></div>
+    <div class="go"><svg viewBox="0 0 46 46"><path d="M14 6 C16 6 17 7 18 9 L21 15 C22 17 21 19 19 20 L16 22 C18 27 21 30 25 32 L27 29 C28 27 30 26 32 27 L38 30 C40 31 41 32 40 35 L39 38 C38 41 35 42 32 41 C19 38 8 27 5 14 C4 11 5 8 8 7 Z" fill="#fff"/></svg></div>
+  </div>
+
+  <!-- BRAND: the job documentation card; each row checks off on a time in ad.json DOCROW -->
+  <div id="doc">
+    <div class="hd"><div class="lg"></div><div class="a">Your Company</div><div class="b">JOB DOCUMENTATION</div><div class="c">Saturday</div></div>
+    <div class="row" style="top:124px"><div class="ck"><svg viewBox="0 0 26 26"><path d="M5 13.5 L10.5 19 L21 7.5" fill="none" stroke="#10182F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx">Moisture readings</div><div class="tg">SAVED</div></div>
+    <div class="row" style="top:220px"><div class="ck"><svg viewBox="0 0 26 26"><path d="M5 13.5 L10.5 19 L21 7.5" fill="none" stroke="#10182F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx">Photos of every step</div><div class="tg">SAVED</div></div>
+    <div class="row" style="top:316px"><div class="ck"><svg viewBox="0 0 26 26"><path d="M5 13.5 L10.5 19 L21 7.5" fill="none" stroke="#10182F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx">Drying log</div><div class="tg">STARTED</div></div>
+  </div>
+
+  <!-- the closing pair: text comes from the spoken line (data-line, data-words = start:end word slice, data-gold = gold words) -->
+  <div class="full" id="twbg"></div>
+  <div class="bt" id="tb1" data-line="10" data-words="0:6" data-gold="0"></div>
+  <div class="bt" id="tb2" data-line="10" data-words="6:11" data-gold="0"></div>
+
+  <!-- the call to action in big type -->
+  <div id="big" data-line="11" data-gold="3"></div>
+
+  <!-- captions (built from events.js CAPS) -->
+  <div id="caps"></div>
+
+  <!-- BRAND: the end card. The first line is the spoken name (last line of ad.json); set the rest to YOUR facts only. -->
+  <div id="emark"></div>
+  <div id="ew"><div class="a" data-line="12" data-strip="."></div><div class="b">Restoration</div></div>
+  <div id="etag">YOUR SERVICES &middot; YOUR AREA</div>
+  <div id="erule"></div>
+  <div id="ephone">(555) 010-0199</div>
+  <div id="efacts">Answered 24/7 &middot; Licensed &amp; insured &middot; Your City</div>
+  <div id="eline">Light stain on your ceiling? Call while it's light.</div>
+  <div id="btn"><svg viewBox="0 0 46 46"><path d="M14 6 C16 6 17 7 18 9 L21 15 C22 17 21 19 19 20 L16 22 C18 27 21 30 25 32 L27 29 C28 27 30 26 32 27 L38 30 C40 31 41 32 40 35 L39 38 C38 41 35 42 32 41 C19 38 8 27 5 14 C4 11 5 8 8 7 Z" fill="#10182F"/></svg>&nbsp;&nbsp;Call Now</div>
+  <svg id="cur" viewBox="0 0 64 80"><path d="M6 4 L6 62 L20 49 L30 72 L40 67 L30 45 L49 45 Z" fill="#fff" stroke="#10182F" stroke-width="4" stroke-linejoin="round"/></svg>
+
+  <div class="full" id="grain"></div>
+
+  <audio id="voice" src="assets/voice.wav" data-start="0" data-duration="34.52" data-track-index="10" data-volume="1"></audio>
+  <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="34.52" data-track-index="11" data-volume="1"></audio>
+</div>
+<script src="scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+numpy
+scipy
+soundfile
+Pillow
+faster-whisper  # read-back of the takes and word times; the first run downloads the whisper model

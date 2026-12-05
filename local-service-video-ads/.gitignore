@@ -1,0 +1,22 @@
+# keys
+.env
+.env.*
+!.env.example
+
+# renders and HyperFrames working files
+render/
+renders/
+*.mp4
+.hyperframes/
+snaps/
+
+# voice takes, picked voices and generated pictures of your own projects
+takes/
+voice/
+voice-v*/
+gen/
+ads/
+
+# Python
+__pycache__/
+*.log

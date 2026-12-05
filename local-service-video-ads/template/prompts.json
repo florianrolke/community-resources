@@ -1,0 +1,65 @@
+{
+ "_about": "Image prompts for the demo story 'Just a Little Spot' (a light ceiling stain). Replace them with your story. 'cast' locks every person to one reference picture: run generate_images.py --cast-seeds first, look at the portraits at full size, put the one you pick in 'ref', then generate the shots. Shot names match the shot ids in ad.json, so prep_assets.py finds them. Shots with your technician, van or equipment also pass your logo as a reference ('refs'; the path is relative to this file in a project made by new_ad.py) and say exactly where the mark goes. Cast ordinary, believable people, never models, and change the cast from ad to ad. Keep the damage early and light in every shot.",
+ "style": "Style: a photorealistic cinematic film still for a premium home-services advertisement. Shot on a full-frame camera with a 50 mm lens, natural window light, gentle film grain, true-to-life skin texture with fine pores, no plastic retouched look, realistic hands with five fingers each, natural body proportions. Warm, honest color. Vertical 9:16 frame. No text, no captions, no watermark, no logos except the one described.",
+ "cast": {
+  "homeowner": {
+   "label": "the homeowner who tells the story",
+   "pronoun": "him",
+   "describe": "He is an ordinary, real-looking white man in his early fifties, not a model: thinning light-brown hair, a short grey beard, average build, a faded blue henley, weekend clothes.",
+   "seed_prompt": "A casting reference portrait. An ordinary, real-looking white man in his early fifties, not a model: thinning light-brown hair, a short grey beard, natural skin texture, average build, a faded blue henley. Medium shot from the waist up, facing the camera, a relaxed half smile, a coffee mug in one hand. Setting: a lived-in bedroom of a one-story brick house on a Saturday morning, softly blurred. His face in the upper half of the frame.",
+   "ref": ""
+  },
+  "wife": {
+   "label": "his wife",
+   "pronoun": "her",
+   "describe": "She is an ordinary woman in her early fifties with ash-blonde shoulder-length hair, a soft beige cardigan, reading glasses pushed up on her head.",
+   "seed_prompt": "A casting reference portrait. An ordinary, real-looking woman in her early fifties: ash-blonde shoulder-length hair, reading glasses pushed up on her head, a soft beige cardigan over a white T-shirt, natural skin texture. Medium shot from the waist up, facing the camera, arms folded, a knowing look. Setting: a bright, lived-in kitchen, softly blurred. Her face in the upper half of the frame.",
+   "ref": ""
+  },
+  "technician": {
+   "label": "the technician",
+   "pronoun": "her",
+   "describe": "She is an ordinary Black woman in her mid-thirties, hair in a low bun, a navy T-shirt with the company's small logo mark on the right chest, tan work pants, work boots.",
+   "seed_prompt": "A casting reference portrait. An ordinary, real-looking Black woman in her mid-thirties, hair in a low bun, natural skin texture, a calm professional look: a plain navy T-shirt, tan work pants, work boots. Medium shot from the waist up, facing the camera. Setting: a bright hallway of a family home, softly blurred. Her face in the upper half of the frame.",
+   "seed_refs": [],
+   "ref": ""
+  },
+  "caller": {
+   "label": "a different homeowner for the closing pair",
+   "pronoun": "her",
+   "describe": "She is an ordinary Latina woman in her forties with dark curly hair tied back, a grey sweatshirt.",
+   "seed_prompt": "A casting reference portrait. An ordinary, real-looking Latina woman in her forties: dark curly hair tied back, a grey sweatshirt, natural skin texture. Medium shot from the waist up, facing the camera. Setting: a kitchen, softly blurred. Her face in the upper half of the frame.",
+   "ref": ""
+  }
+ },
+ "shots": [
+  {"name": "s01", "prompt": "Scene: looking straight up at a white textured bedroom ceiling. A LIGHT tan ring stain the size of a dinner plate sits a little above the middle of the frame: faint, dry, never dark, never dripping. A ceiling fan at the edge. Morning light."},
+  {"name": "s02", "cast": ["homeowner"], "prompt": "Scene: Saturday morning, he sits on the edge of the bed with his coffee, glancing up at the ceiling with a relaxed shrug, one open hand. Medium shot. His face in the upper half of the frame; the lower third stays calm (captions go there)."},
+  {"name": "s02b", "prompt": "Scene: his point of view from the bed: the light tan ring stain on the white textured ceiling, closer, the ceiling fan blurred at the edge. Faint and dry."},
+  {"name": "s03", "cast": ["homeowner", "wife"], "prompt": "Scene: in the kitchen, she stands with her arms folded and a doubtful look, he waves it off with a smile, coffee in hand. Medium two-shot, both faces in the upper half."},
+  {"name": "s03b", "cast": ["wife"], "prompt": "Scene: close-up of her in the kitchen, one eyebrow raised, arms folded, a patient, doubtful look. Her face in the upper half of the frame."},
+  {"name": "s04", "cast": ["homeowner"], "prompt": "Scene: he relaxes in a recliner watching TV in the evening, a faint light tan stain on the ceiling above him. Wide-medium shot. His face in the middle of the frame."},
+  {"name": "s05", "cast": ["homeowner"], "prompt": "Scene: close-up of his hand pressed flat on a dry wooden floor beside a rug, checking for water. Nothing is wet."},
+  {"name": "s06", "cast": ["homeowner"], "prompt": "Scene: he sniffs the air in the bedroom, eyebrows up, finds nothing, a small shrug. Medium close-up, his face in the upper half."},
+  {"name": "s07", "prompt": "Scene: macro of the edge of a light tan ring stain on a white textured ceiling, soft side light shows the texture. Dry, light, early."},
+  {"name": "s08", "prompt": "Scene: looking straight up at the same white textured ceiling: a light tan ring stain, slightly larger than before, still faint and dry. Locked framing, the stain in the upper-middle of the frame."},
+  {"name": "s09", "prompt": "Scene: the same ceiling in the same framing, the light tan ring a little larger again, still light and dry."},
+  {"name": "s10", "prompt": "Scene: the same ceiling in the same framing, the light tan ring a little larger again, a second faint ring around it, still light, never dripping."},
+  {"name": "s11", "cast": ["homeowner"], "prompt": "Scene: he climbs a pull-down attic ladder and looks up into the dark attic hatch with a flashlight, the beam lighting rafters above. His face in the LOWER half of the frame; the upper half is the dark attic opening (a title goes there)."},
+  {"name": "s12", "prompt": "Scene: a flashlight beam across a Texas attic: pink insulation, wooden rafters, ducts. Dark and calm."},
+  {"name": "s13", "prompt": "Scene: in the attic, the flashlight beam on an AC air handler with a white PVC condensate drain line and a metal drain pan. The lower left stays dark and calm (a label goes there)."},
+  {"name": "s14", "prompt": "Scene: in the attic, the flashlight beam on a copper water line with a faint damp mark on the wood beneath it. The lower left stays dark and calm."},
+  {"name": "s15", "prompt": "Scene: in the attic, the flashlight beam on a water heater standing in its drain pan. The lower left stays dark and calm."},
+  {"name": "s16", "prompt": "Scene: looking straight up at the white textured ceiling, the light tan ring stain centered a little above the middle of the frame, empty ceiling around it (a gold ring is drawn around the stain)."},
+  {"name": "s17", "cast": ["homeowner"], "prompt": "Scene: close-up of his face looking up at the ceiling, uneasy for the first time, the coffee forgotten. His face in the upper half of the frame."},
+  {"name": "s18", "size": "1536x1024", "aspect_ratio": "16:9", "prompt": "Scene: a one-story brick ranch house on a sunny Saturday morning, a big oak tree, a green lawn, wide. No people."},
+  {"name": "s19", "cast": ["homeowner"], "prompt": "Scene: in the kitchen, he makes a phone call, phone to his ear, a calm decided look. Medium shot, his face in the upper third; the middle of the frame below his shoulders stays calm (a call card goes there)."},
+  {"name": "s20", "cast": ["technician"], "refs": ["page/assets/logo.png"], "prompt": "Scene: she stands on a short ladder in the bedroom and holds a moisture meter against the light tan ceiling stain. The small logo mark from the reference sits on the right chest of her navy T-shirt. Medium shot, her face in the upper half."},
+  {"name": "s21", "refs": ["page/assets/logo.png"], "prompt": "Scene: two blue air movers and a gray dehumidifier running in the bedroom under the ceiling stain. A small decal of the logo mark from the reference on the dehumidifier. No people."},
+  {"name": "s22", "cast": ["technician"], "refs": ["page/assets/logo.png"], "prompt": "Scene: seen from behind and to the side, she photographs the ceiling stain with a tablet. Medium shot. The middle of the frame stays calm (a card goes there)."},
+  {"name": "s23", "cast": ["caller"], "prompt": "Scene: a different kitchen: she looks up at a darker, older ceiling stain with a phone to her ear, worried. Medium shot, her face in the upper half; the lower half stays calm (big type goes there)."},
+  {"name": "s24", "cast": ["homeowner"], "prompt": "Scene: he sits on the edge of the bed again with his coffee and the same easy shrug, the light stain above. Medium shot, his face in the upper half."},
+  {"name": "s25", "prompt": "Scene: the light tan ring stain on the white ceiling, soft and calm, plenty of empty ceiling around it (big type goes there)."},
+  {"name": "end", "size": "1536x1024", "aspect_ratio": "16:9", "refs": ["page/assets/logo.png"], "prompt": "Scene: a clean white service van parked in front of the same brick house at dusk, the small logo mark from the reference on its side door. Wide, calm, room above the van."}
+ ]
+}
