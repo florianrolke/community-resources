@@ -1,0 +1,30 @@
+# keys
+.env
+.env.*
+!.env.example
+
+# renders and HyperFrames working files
+render/
+renders/
+*.mp4
+!examples/*/*-example.mp4
+.hyperframes/
+snaps/
+
+# generated per reel (rebuilt by the scripts; template/page/ is the source and stays)
+examples/*/page/
+voice-track.wav
+sfx-track.wav
+events.json
+
+# your own reels, voice takes and picked voices
+reels/
+takes/
+voice/
+
+# Python
+__pycache__/
+*.log
+
+# stand-ins from make_placeholders.py
+stand-in/

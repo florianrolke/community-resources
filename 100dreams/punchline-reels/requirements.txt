@@ -1,0 +1,5 @@
+numpy
+scipy
+soundfile
+Pillow
+faster-whisper  # optional: ranks voice takes and measures word times; the first run downloads the whisper model

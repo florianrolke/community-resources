@@ -61,5 +61,11 @@ in your own `.env`. No resource ships with credentials.
 | [ghost-blog-linkedin-content-engine-kit](ghost-blog-linkedin-content-engine-kit/) | Self-hosted Ghost content engine with YouTube repurposing, Reddit FAQ enrichment, Neo4j memory, and Ghost publishing scripts |
 | [local-service-video-ads](local-service-video-ads/) | 30 to 40 second vertical video ads for local service businesses, made from photoreal still pictures that move in code: a homeowner story, a gold "Did you know?" title, your logo in every frame, a Call Now end card, voice and sound timed from one file. Demo included, no keys needed to preview. |
 
+## For people entering 100 Dreams
+
+| Folder | What it does |
+|---|---|
+| [100dreams/punchline-reels](100dreams/punchline-reels/) | Funny 30-second vertical reels made from still pictures, no camera and no actors: a three-line skit, the usual objections answered with facts, and a payoff. The method as a skill, the scripts, a template and two worked examples. |
+
 Every folder was its own repository until 2026-09-28; those repositories are archived and point here. New resources
 and fixes land in this repository.

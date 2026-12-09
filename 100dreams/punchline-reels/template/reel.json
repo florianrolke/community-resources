@@ -1,0 +1,148 @@
+{
+ "title": "My Punchline Reel",
+ "colors": {"ink": "#1B1712", "paper": "#FFFDF7", "gold": "#E2B13C", "gold2": "#B98510", "goldl": "#F6E3A6", "cream": "#FBF4E2", "muted": "#5A5040"},
+
+ "voices": {
+  "dreamer":  {"reference_id": "paste-a-fish-audio-voice-id", "speed": 1.0},
+  "skeptic":  {"reference_id": "paste-a-fish-audio-voice-id", "speed": 1.0, "gain_db": -1.0},
+  "narrator": {"reference_id": "paste-a-fish-audio-voice-id", "speed": 1.1}
+ },
+
+ "lines": [
+  {"n": 1,  "voice": "dreamer",  "text": "I'm going to follow my dream."},
+  {"n": 2,  "voice": "skeptic",  "text": "With what money?", "pick": "flat"},
+  {"n": 3,  "voice": "dreamer",  "text": "Here is my answer, with one hard fact."},
+  {"n": 4,  "voice": "narrator", "text": "Every dream meets the same objections. This one has answers."},
+  {"n": 5,  "voice": "narrator", "text": "First objection?"},
+  {"n": 6,  "voice": "narrator", "text": "The answer, with a number from your source."},
+  {"n": 7,  "voice": "narrator", "text": "How do you start?"},
+  {"n": 8,  "voice": "narrator", "text": "Step one. Step two. Step three."},
+  {"n": 9,  "voice": "narrator", "text": "And here is everything you get, in one list."},
+  {"n": 10, "voice": "skeptic",  "text": "Is there room for one more?"},
+  {"n": 11, "voice": "dreamer",  "text": "Ask them yourself."}
+ ],
+
+ "pauses": {"lead": 0.30, "default": 0.32, "maxpause": 0.24, "tail": 3.80,
+            "after": {"1": 0.30, "2": 0.32, "3": 0.75, "4": 0.36, "5": 0.30, "6": 0.40, "7": 0.30, "8": 0.40, "9": 0.55, "10": 0.32}},
+
+ "stills": [
+  {"id": "ref-dreamer", "prompt": "prompts/ref-dreamer.txt"},
+  {"id": "ref-skeptic", "prompt": "prompts/ref-skeptic.txt"},
+  {"id": "k01", "prompt": "prompts/k01.txt", "refs": ["ref-dreamer", "ref-skeptic"]},
+  {"id": "k02", "prompt": "prompts/k02.txt", "refs": ["ref-dreamer"]},
+  {"id": "k03", "prompt": "prompts/k03.txt", "refs": ["ref-skeptic"]},
+  {"id": "c01", "prompt": "prompts/c01.txt", "refs": ["ref-dreamer"]},
+  {"id": "s01", "prompt": "prompts/s01.txt", "refs": ["ref-dreamer"]},
+  {"id": "s02", "prompt": "prompts/s02.txt", "refs": ["ref-dreamer"]},
+  {"id": "s03", "prompt": "prompts/s03.txt", "refs": ["ref-dreamer"]},
+  {"id": "b01", "prompt": "prompts/b01.txt"},
+  {"id": "p01", "prompt": "prompts/p01.txt", "refs": ["ref-skeptic"]},
+  {"id": "p02", "prompt": "prompts/p02.txt", "refs": ["ref-dreamer", "ref-skeptic"]}
+ ],
+
+ "skit": {
+  "clock": "SUN 6:42 PM",
+  "shots": [
+   {"still": "k01", "at": 0, "cam": [0.50, 0.50, 1.00], "move": {"at": "+0.00", "dur": 1.0, "ease": "sine.inOut", "to": [0.52, 0.47, 1.05]}},
+   {"still": "k02", "at": "word:1:3-0.06", "cam": [0.50, 0.40, 1.06], "move": {"dur": 0.6, "ease": "power2.out", "to": [0.50, 0.37, 1.13]}},
+   {"still": "k03", "at": "word:2:0-0.14", "cam": [0.50, 0.40, 1.04], "move": {"dur": 1.2, "to": [0.50, 0.38, 1.11]}},
+   {"still": "k02", "at": "word:3:0-0.12", "cam": [0.50, 0.37, 1.04], "move": {"dur": 2.0, "to": [0.50, 0.34, 1.12]}},
+   {"still": "k03", "at": "word:3:6-0.06", "cam": [0.50, 0.40, 1.00], "move": {"at": "word:3:6+0.10", "dur": 0.5, "ease": "power2.out", "to": [0.44, 0.38, 1.10]}}
+  ],
+  "captions": [
+   {"line": 1, "top": 1300, "rows": [["I'm", "going", "to"], ["follow", "my", "*dream."]]},
+   {"line": 2, "top": 1390, "rows": [["With", "what", "*money?"]], "until": "word:3:0-0.14"}
+  ],
+  "tags": [
+   {"at": "word:3:3+0.06", "text": "THE ANSWER", "top": 1292},
+   {"at": "word:3:6+0.02", "text": "ONE HARD FACT", "note": "with its condition, if it has one", "top": 1404}
+  ],
+  "freeze": "end:3+0.22",
+  "wipe": "end:3+0.40"
+ },
+
+ "cards": {
+  "whip": 0.44,
+  "wipe": "end:9+0.25",
+  "scenes": [
+   {"type": "statement",
+    "rows": [
+     {"words": "EVERY DREAM MEETS", "at": "words:4:0:3-0.03", "top": 282, "size": 104},
+     {"words": "THE SAME OBJECTIONS.", "at": "words:4:3:6-0.03", "top": 400, "size": 104, "gold": [[2, "word:4:5+0.12"]]},
+     {"words": "THIS ONE HAS ANSWERS.", "at": "words:4:6:10-0.03", "top": 566, "size": 90, "rise": 30, "gold": [[3, "word:4:9+0.12"]]}
+    ],
+    "polaroid": {"still": "k03", "label": "SUN 6:42 PM", "at": "ev:wipe1+0.55", "x": 280, "top": 820, "w": 520, "h": 640,
+                 "cam": [0.50, 0.37, 1.0], "to": [0.48, 0.36, 1.06]}},
+
+   {"type": "objection", "at": "line:5-0.39",
+    "question": {"text": "FIRST OBJECTION?", "size": 124, "at": "word:5:0-0.05", "strike": "word:6:0-0.02"},
+    "rows": [
+     {"words": "THE ANSWER,", "at": ["word:6:0-0.03", "word:6:1-0.03"], "top": 466, "size": 104},
+     {"words": "WITH A NUMBER", "at": ["word:6:2-0.03", "word:6:3-0.03", "word:6:4-0.03"], "top": 580, "size": 120, "gold": [[2, "word:6:4+0.10"]]}
+    ],
+    "small": [{"text": "FROM YOUR SOURCE, WORD FOR WORD", "top": 718, "size": 38, "at": "word:6:5+0.10"}],
+    "visual": {"kind": "photo", "still": "c01", "at": "+0.15", "rect": [150, 800, 780, 730],
+               "cam": [0.52, 0.37, 1.0], "to": [0.52, 0.35, 1.07], "tilt": [-4, -1.2]}},
+
+   {"type": "steps", "at": "line:7-0.39",
+    "intro": {"rows": [
+     {"words": "HOW DO YOU", "at": "words:7:0:3-0.03", "top": 330, "size": 130},
+     {"words": "START?", "at": "words:7:3:4-0.03", "top": 480, "size": 170, "gold": [[0, "word:7:3+0.10"]]}
+    ]},
+    "steps": [
+     {"at": "word:8:0-0.05", "title": {"words": "STEP ONE", "at": "words:8:0:2-0.03", "top": 330, "size": 120},
+      "sub": {"text": "what to do first, in one short line", "top": 474, "size": 40, "at": "word:8:1+0.15"},
+      "still": "s01", "rect": [150, 580, 780, 960], "cam": [0.5, 0.40, 1.0], "to": [0.5, 0.38, 1.06]},
+     {"at": "word:8:2-0.05", "title": {"words": "STEP TWO", "at": "words:8:2:4-0.03", "top": 330, "size": 120},
+      "sub": {"text": "what comes next", "top": 474, "size": 40, "at": "word:8:3+0.15"},
+      "still": "s02", "rect": [150, 580, 780, 960], "cam": [0.5, 0.40, 1.0], "to": [0.5, 0.38, 1.06]},
+     {"at": "word:8:4-0.05", "title": {"words": "STEP THREE", "at": "words:8:4:6-0.03", "top": 330, "size": 120},
+      "sub": {"text": "the last step, with its deadline", "top": 474, "size": 40, "at": "word:8:5+0.15"},
+      "still": "s03", "rect": [150, 580, 780, 960], "cam": [0.5, 0.40, 1.0], "to": [0.5, 0.38, 1.06]}
+    ]},
+
+   {"type": "list", "at": "line:9-0.39",
+    "title": {"words": "WHAT YOU GET", "at": ["word:9:3-0.03", "word:9:4-0.03", "word:9:5-0.03"], "top": 246, "size": 150,
+              "gold": [[2, "word:9:5+0.12"]]},
+    "header": {"text": "EVERY ITEM FROM THE SOURCE", "at": "word:9:3+0.05", "top": 432},
+    "items": [
+     {"title": "THE FIRST THING", "sub": "its condition, in small type", "top": 494, "at": "word:9:3+0.15"},
+     {"title": "THE SECOND THING", "sub": "dates, amounts, limits", "top": 612, "at": "word:9:3+0.65"},
+     {"title": "THE THIRD THING", "sub": "nothing the source does not say", "top": 730, "at": "word:9:3+1.15"}
+    ],
+    "visual": {"kind": "photo", "still": "b01", "at": "+0.20", "rect": [70, 1100, 940, 440],
+               "cam": [0.50, 0.42, 1.0], "to": [0.52, 0.40, 1.10], "tilt": [3, 0.8], "rise": 700},
+    "pill": {"text": "WHERE IT HAPPENS · WHEN", "top": 1450, "at": "word:9:6-0.05"}}
+  ]
+ },
+
+ "payoff": {
+  "clock": "SUN 6:58 PM",
+  "timecode_start": 972,
+  "shots": [
+   {"still": "p01", "at": "ev:wipe2", "cam": [0.52, 0.36, 1.04], "move": {"at": "+0.40", "dur": 1.4, "to": [0.54, 0.33, 1.12]}},
+   {"still": "p02", "at": "word:11:0-0.12", "cam": [0.52, 0.38, 1.00], "move": {"dur": 1.6, "to": [0.55, 0.36, 1.07]}}
+  ],
+  "captions": [
+   {"line": 10, "top": 1390, "rows": [["Is", "there", "room"], ["for", "*one", "*more?"]], "until": "word:11:0-0.14"},
+   {"line": 11, "top": 1390, "rows": [["*Ask", "*them", "yourself."]]}
+  ],
+  "wipe": "end:11+0.15"
+ },
+
+ "end": {
+  "band": {"still": "b01", "cam": [0.5, 0.36, 1.0], "to": [0.52, 0.35, 1.06]},
+  "title": {"words": "YOUR TITLE", "size": 168, "at": ["+0.16", "+0.26"]},
+  "plate_at": "+0.12",
+  "underline_at": "+0.42",
+  "lines": [
+   {"text": "THE ONE NUMBER THAT MATTERS", "pill": true, "top": 592, "size": 58, "at": "+0.44"},
+   {"text": "WHAT IT IS, IN ONE LINE", "top": 736, "size": 52, "color": "var(--ink)", "at": "+0.56"},
+   {"text": "WHERE AND WHEN", "top": 804, "size": 52, "color": "var(--ink)", "at": "+0.66"},
+   {"text": "WHERE TO FIND IT", "top": 896, "size": 38, "ls": 2, "at": "+0.76"}
+  ],
+  "polaroid": {"still": "p02", "label": "SUN 6:58 PM", "at": "+0.40", "x": 60, "top": 1000, "w": 400, "h": 470, "cam": [0.50, 0.33, 1.0]}
+ },
+
+ "sound": {"voice_lufs_if_silent": -15.3}
+}

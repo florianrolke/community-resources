@@ -1,0 +1,5 @@
+Reference image 1 shows the dreamer. Keep this exact person: the same face, hair, age, skin and build ([age, hair, eyes, skin, build and one or two everyday details, e.g. a young man of about twenty-two with short, slightly messy dark brown hair, light stubble, warm brown eyes, olive skin, a slim build and an open, earnest face; ordinary and believable, not a model]), wearing the same clothes ([named colors that suit the room, e.g. a rust-orange crew-neck knit sweater over a white T-shirt]). Each person appears exactly once in the image; nobody else is in the image.
+
+Scene: [step one as a picture, no readable screens or text, e.g. the dreamer reading on a laptop at a kitchen table, the screen turned away from the camera]. His face sits in the upper half of the frame, fully visible.
+
+Style: a photorealistic cinematic film still. Shot on a full-frame camera with a 50 mm lens, natural motivated light, shallow depth of field, gentle film grain, true-to-life skin texture, realistic hands with five fingers each, natural body proportions. Bright, warm, elegant color grade with soft golden highlights. Vertical 9:16 frame. No text, no captions, no logos, no watermark.

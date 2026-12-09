@@ -1,0 +1,168 @@
+{
+ "title": "With That Accent?",
+ "colors": {"ink": "#1B1712", "paper": "#FFFDF7", "gold": "#E2B13C", "gold2": "#B98510", "goldl": "#F6E3A6", "cream": "#FBF4E2", "muted": "#5A5040"},
+
+ "voices": {
+  "her":        {"reference_id": "933563129e564b19a115bedd57b7406a", "speed": 1.0},
+  "reflection": {"reference_id": "933563129e564b19a115bedd57b7406a", "speed": 0.92, "gain_db": -1.0},
+  "narrator":   {"reference_id": "0327fdb5da9e4fd782899a8058c8ae2b", "speed": 1.16}
+ },
+
+ "lines": [
+  {"n": 1,  "voice": "her",        "text": "Today, I post my pitch."},
+  {"n": 2,  "voice": "reflection", "text": "With that accent?", "pick": "flat"},
+  {"n": 3,  "voice": "her",        "text": "Accent doesn't score.", "file": "voice/3-v2.wav"},
+  {"n": 4,  "voice": "narrator",   "text": "Every dream meets the same objections. This one has answers.", "file": "voice/4.wav"},
+  {"n": 5,  "voice": "narrator",   "text": "My accent?", "file": "voice/5-v2.wav"},
+  {"n": 6,  "voice": "narrator",   "text": "Accent doesn't score.", "file": "voice/6-v2.wav"},
+  {"n": 7,  "voice": "narrator",   "text": "Not famous?", "file": "voice/7-v2.wav"},
+  {"n": 8,  "voice": "narrator",   "text": "Fame doesn't score.", "file": "voice/8-v2.wav"},
+  {"n": 9,  "voice": "narrator",   "text": "No fancy camera?", "file": "voice/9-v2.wav"},
+  {"n": 10, "voice": "narrator",   "text": "Camera quality and editing don't score.", "file": "voice/10-v2.wav"},
+  {"n": 11, "voice": "narrator",   "text": "What scores: a clear story, a clear plan for the $10,000, and engagement in the Space.", "file": "voice/11-v2.wav",
+   "say": "What scores: a clear story, a clear plan for the ten thousand dollars, and engagement in the Space."},
+  {"n": 12, "voice": "narrator",   "text": "It's called 100 Dreams. One pitch, free to enter, until December eleventh.", "file": "voice/12-v2.wav",
+   "say": "It's called One Hundred Dreams. One pitch, free to enter, until December eleventh."},
+  {"n": 13, "voice": "reflection", "text": "Can I be in it?", "file": "voice/13-v2.wav"},
+  {"n": 14, "voice": "her",        "text": "You're in every take."}
+ ],
+
+ "pauses": {"lead": 0.25, "default": 0.30, "maxpause": 0.18, "tail": 3.60,
+            "after": {"1": 0.30, "2": 0.32, "3": 0.65, "4": 0.32, "5": 0.26, "6": 0.32, "7": 0.26, "8": 0.32, "9": 0.26,
+                      "10": 0.32, "11": 0.32, "12": 0.40, "13": 0.30}},
+
+ "stills": [
+  {"id": "ref-her", "prompt": "prompts/ref-her.txt"},
+  {"id": "m01", "prompt": "prompts/m01.txt", "refs": ["ref-her"]},
+  {"id": "m02b", "prompt": "prompts/m02b.txt", "refs": ["ref-her"]},
+  {"id": "m03", "prompt": "prompts/m03.txt", "refs": ["ref-her"]},
+  {"id": "m04b", "prompt": "prompts/m04b.txt", "refs": ["ref-her"]},
+  {"id": "m05", "prompt": "prompts/m05.txt", "refs": ["ref-her"]},
+  {"id": "m06", "prompt": "prompts/m06.txt", "refs": ["ref-her"]},
+  {"id": "m07b", "prompt": "prompts/m07b.txt", "refs": ["ref-her"]},
+  {"id": "q01", "prompt": "prompts/q01.txt", "refs": ["ref-her"]},
+  {"id": "q02", "prompt": "prompts/q02.txt"},
+  {"id": "n02", "prompt": "../and-the-rent/prompts/n02.txt", "use": "../../and-the-rent/stills/n02.jpg"},
+  {"id": "n03", "prompt": "../and-the-rent/prompts/n03.txt", "use": "../../and-the-rent/stills/n03.jpg"}
+ ],
+
+ "skit": {
+  "clock": "MON 7:04 AM",
+  "shots": [
+   {"still": "m01", "at": 0, "cam": [0.50, 0.45, 1.00], "move": {"at": "+0.00", "dur": 1.0, "ease": "sine.inOut", "to": [0.52, 0.42, 1.05]}},
+   {"still": "m02b", "at": "word:1:2-0.06", "cam": [0.50, 0.40, 1.06], "move": {"dur": 0.6, "ease": "power2.out", "to": [0.50, 0.37, 1.13]}},
+   {"still": "m03", "at": "word:2:0-0.14", "cam": [0.50, 0.40, 1.04], "move": {"dur": 1.2, "to": [0.50, 0.38, 1.11]}},
+   {"still": "m04b", "at": "word:3:0-0.12", "cam": [0.50, 0.37, 1.04], "move": {"dur": 1.2, "to": [0.50, 0.34, 1.12]}},
+   {"still": "m05", "at": "word:3:2-0.06", "cam": [0.50, 0.40, 1.00], "move": {"at": "word:3:2+0.10", "dur": 0.5, "ease": "power2.out", "to": [0.48, 0.38, 1.10]}}
+  ],
+  "captions": [
+   {"line": 1, "top": 1300, "rows": [["Today,", "I", "post"], ["my", "*pitch."]]},
+   {"line": 2, "top": 1390, "rows": [["With", "that", "*accent?"]], "until": "word:3:0-0.14"},
+   {"line": 3, "top": 1390, "rows": [["*Accent", "doesn't", "*score."]]}
+  ],
+  "freeze": "end:3+0.22",
+  "wipe": "end:3+0.40"
+ },
+
+ "cards": {
+  "whip": 0.44,
+  "wipe": "end:12+0.25",
+  "scenes": [
+   {"type": "statement",
+    "rows": [
+     {"words": "EVERY DREAM MEETS", "at": "words:4:0:3-0.03", "top": 282, "size": 104},
+     {"words": "THE SAME OBJECTIONS.", "at": "words:4:3:6-0.03", "top": 400, "size": 104, "gold": [[2, "word:4:5+0.12"]]},
+     {"words": "THIS ONE HAS ANSWERS.", "at": "words:4:6:10-0.03", "top": 566, "size": 90, "rise": 30, "gold": [[3, "word:4:9+0.12"]]}
+    ],
+    "polaroid": {"still": "m05", "label": "MON 7:04 AM", "at": "ev:wipe1+0.55", "x": 280, "top": 820, "w": 520, "h": 640,
+                 "cam": [0.50, 0.37, 1.0], "to": [0.48, 0.36, 1.06]}},
+
+   {"type": "objection", "at": "line:5-0.39",
+    "question": {"text": "MY ACCENT?", "size": 170, "at": "word:5:0-0.05", "strike": "word:6:0-0.02"},
+    "rows": [
+     {"words": "ACCENT DOESN'T", "at": ["word:6:0-0.03", "word:6:1-0.03"], "top": 466, "size": 120},
+     {"words": "SCORE.", "at": ["word:6:2-0.03"], "top": 590, "size": 150, "gold": [[0, "word:6:2+0.10"]]}
+    ],
+    "small": [{"text": "ANY ACCENT. THE PITCH IS IN ENGLISH.", "top": 770, "size": 36, "at": "word:6:0+0.20"}],
+    "visual": {"kind": "photo", "still": "m03", "at": "+0.15", "rect": [150, 840, 780, 700],
+               "cam": [0.50, 0.37, 1.0], "to": [0.50, 0.35, 1.07], "tilt": [-4, -1.2]}},
+
+   {"type": "objection", "at": "line:7-0.39",
+    "question": {"text": "NOT FAMOUS?", "size": 160, "at": "word:7:0-0.05", "strike": "word:8:0-0.02"},
+    "rows": [
+     {"words": "FAME DOESN'T", "at": ["word:8:0-0.03", "word:8:1-0.03"], "top": 466, "size": 120},
+     {"words": "SCORE.", "at": ["word:8:2-0.03"], "top": 590, "size": 150, "gold": [[0, "word:8:2+0.10"]]}
+    ],
+    "small": [{"text": "FOLLOWERS AND WEALTH DON'T EITHER", "top": 770, "size": 36, "at": "word:8:0+0.20"}],
+    "visual": {"kind": "phone", "still": "n02", "at": "+0.12", "rect": [200, 840, 680, 700],
+               "cam": [0.503, 0.40, 1.42], "to": [0.503, 0.39, 1.52], "tilt": [4, 1.2],
+               "screen": [324, 418, 510, 1174], "handle": "@her.dream",
+               "stats": [["1", "post"], ["38", "followers"], ["52", "following"]], "ring_index": 1, "ring_at": "word:7:1+0.05"}},
+
+   {"type": "objection", "at": "line:9-0.39",
+    "question": {"text": "NO FANCY CAMERA?", "size": 124, "at": "word:9:0-0.05", "strike": "word:10:0-0.02"},
+    "rows": [
+     {"words": "CAMERA QUALITY", "at": "words:10:0:2-0.03", "top": 466, "size": 112},
+     {"words": "AND EDITING", "at": "words:10:2:4-0.03", "top": 580, "size": 112},
+     {"words": "DON'T SCORE.", "at": "words:10:4:6-0.03", "top": 694, "size": 130, "gold": [[1, "word:10:5+0.10"]]}
+    ],
+    "small": [{"text": "WRITTEN PITCH OR VIDEO UP TO 60 SECONDS", "top": 860, "size": 34, "at": "word:10:2+0.00"}],
+    "visual": {"kind": "photo", "still": "q02", "at": "+0.15", "rect": [190, 930, 700, 600],
+               "cam": [0.50, 0.45, 1.0], "to": [0.50, 0.44, 1.06], "tilt": [4, 1.2]}},
+
+   {"type": "list", "at": "line:11-0.39",
+    "title": {"words": "WHAT SCORES", "at": ["word:11:0-0.03", "word:11:1-0.03"], "top": 246, "size": 150, "gold": [[1, "word:11:1+0.12"]]},
+    "header": {"text": "THE TEAM LOOKS AT", "at": "word:11:2-0.05", "top": 432},
+    "items": [
+     {"title": "A CLEAR STORY", "sub": "how clear your story is", "top": 494, "at": "word:11:3-0.05"},
+     {"title": "A CLEAR PLAN FOR THE $10,000", "sub": "how clear the plan for the money is", "top": 612, "at": "word:11:6-0.05"},
+     {"title": "ENGAGEMENT IN THE SPACE", "sub": "likes, comments and views · not TikTok or Instagram", "top": 730, "at": "word:11:14-0.05"}
+    ],
+    "visual": {"kind": "photo", "still": "q01", "at": "+0.20", "rect": [70, 900, 940, 540],
+               "cam": [0.50, 0.40, 1.0], "to": [0.52, 0.38, 1.08], "tilt": [3, 0.8], "rise": 700}},
+
+   {"type": "statement", "at": "line:12-0.39",
+    "rows": [
+     {"words": "100 DREAMS", "at": ["word:12:2-0.03", "word:12:4-0.03"], "top": 282, "size": 170, "gold": [[1, "word:12:4+0.12"]]},
+     {"words": "ONE PITCH · FREE", "at": ["word:12:5-0.03", "word:12:6-0.03", "word:12:7-0.10", "word:12:7-0.03"], "top": 480, "size": 118,
+      "gold": [[3, "word:12:7+0.10"]]},
+     {"words": "UNTIL DECEMBER 11", "at": "words:12:10:13-0.03", "top": 616, "size": 92}
+    ],
+    "small": [{"text": "CLOSES 23:59 GST (UAE TIME)", "top": 728, "size": 38, "at": "word:12:11+0.10"}],
+    "visual": {"kind": "photo", "still": "n03", "at": "+0.15", "rect": [150, 820, 780, 700],
+               "cam": [0.52, 0.40, 1.0], "to": [0.52, 0.38, 1.07], "tilt": [-4, -1.2]}}
+  ]
+ },
+
+ "payoff": {
+  "clock": "MON 7:09 AM",
+  "timecode_start": 300,
+  "shots": [
+   {"still": "m06", "at": "ev:wipe2", "cam": [0.52, 0.36, 1.04], "move": {"at": "+0.40", "dur": 1.4, "to": [0.54, 0.33, 1.12]}},
+   {"still": "m07b", "at": "word:14:0-0.12", "cam": [0.52, 0.38, 1.00], "move": {"dur": 1.6, "to": [0.55, 0.36, 1.07]}}
+  ],
+  "captions": [
+   {"line": 13, "top": 1390, "rows": [["Can", "I", "be", "in", "*it?"]], "until": "word:14:0-0.14"},
+   {"line": 14, "top": 1390, "rows": [["You're", "in", "*every", "*take."]]}
+  ],
+  "wipe": "end:14+0.15"
+ },
+
+ "end": {
+  "band": {"still": "n03", "cam": [0.5, 0.36, 1.0], "to": [0.52, 0.35, 1.06]},
+  "title": {"words": "100 DREAMS", "size": 168, "at": ["+0.16", "+0.24"]},
+  "plate_at": "+0.12",
+  "underline_at": "+0.40",
+  "lines": [
+   {"text": "$1 MILLION · 100 WINNERS", "pill": true, "top": 592, "size": 58, "at": "+0.34"},
+   {"text": "1 BILLION FOLLOWERS SUMMIT", "top": 736, "size": 52, "color": "var(--ink)", "at": "+0.43"},
+   {"text": "DUBAI · JANUARY 8 TO 10, 2027", "top": 804, "size": 52, "color": "var(--ink)", "at": "+0.50"},
+   {"text": "1BILLIONSUMMIT.COM/100DREAMS", "top": 896, "size": 40, "ls": 2, "at": "+0.58"}
+  ],
+  "polaroid": {"still": "m07b", "label": "MON 7:09 AM", "at": "+0.32", "x": 60, "top": 1000, "w": 400, "h": 470, "cam": [0.50, 0.33, 1.0]}
+ },
+
+ "words": "words-v2.json",
+
+ "sound": {"voice_lufs_if_silent": -15.3}
+}

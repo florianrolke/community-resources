@@ -1,0 +1,96 @@
+{
+ "duration": 34.82,
+ "lines": [
+  {
+   "n": 1,
+   "voice": "son",
+   "text": "Mom, Dad. I'm going to follow my dream.",
+   "start": 0.3,
+   "end": 2.983
+  },
+  {
+   "n": 2,
+   "voice": "dad",
+   "text": "And the rent?",
+   "start": 3.283,
+   "end": 4.119
+  },
+  {
+   "n": 3,
+   "voice": "son",
+   "text": "Ten thousand dollars. And help with a Golden Visa.",
+   "start": 4.439,
+   "end": 7.42
+  },
+  {
+   "n": 4,
+   "voice": "narrator",
+   "text": "Every dream meets the same objections. This one has answers.",
+   "start": 8.17,
+   "end": 11.654
+  },
+  {
+   "n": 5,
+   "voice": "narrator",
+   "text": "No money?",
+   "start": 12.014,
+   "end": 12.677
+  },
+  {
+   "n": 6,
+   "voice": "narrator",
+   "text": "A hundred winners get ten thousand dollars each.",
+   "start": 12.977,
+   "end": 15.322
+  },
+  {
+   "n": 7,
+   "voice": "narrator",
+   "text": "No followers?",
+   "start": 15.702,
+   "end": 16.653
+  },
+  {
+   "n": 8,
+   "voice": "narrator",
+   "text": "Follower count doesn't score.",
+   "start": 16.953,
+   "end": 18.534
+  },
+  {
+   "n": 9,
+   "voice": "narrator",
+   "text": "No way in?",
+   "start": 18.914,
+   "end": 19.781
+  },
+  {
+   "n": 10,
+   "voice": "narrator",
+   "text": "It's one pitch, free to enter, until December eleventh.",
+   "start": 20.081,
+   "end": 23.482
+  },
+  {
+   "n": 11,
+   "voice": "narrator",
+   "text": "It's called One Hundred Dreams, and the winners are flown to Dubai for the One Billion Followers Summit.",
+   "start": 23.862,
+   "end": 28.866
+  },
+  {
+   "n": 12,
+   "voice": "dad",
+   "text": "Is there an age limit?",
+   "start": 29.416,
+   "end": 30.531
+  },
+  {
+   "n": 13,
+   "voice": "son",
+   "text": "Eighteen and up, Dad.",
+   "start": 30.851,
+   "end": 32.197
+  }
+ ]
+}

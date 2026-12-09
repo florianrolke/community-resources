@@ -1,0 +1,103 @@
+{
+ "duration": 35.92,
+ "lines": [
+  {
+   "n": 1,
+   "voice": "her",
+   "text": "Today, I post my pitch.",
+   "start": 0.25,
+   "end": 1.914
+  },
+  {
+   "n": 2,
+   "voice": "reflection",
+   "text": "With that accent?",
+   "start": 2.214,
+   "end": 3.79
+  },
+  {
+   "n": 3,
+   "voice": "her",
+   "text": "Accent doesn't score.",
+   "start": 4.11,
+   "end": 5.596
+  },
+  {
+   "n": 4,
+   "voice": "narrator",
+   "text": "Every dream meets the same objections. This one has answers.",
+   "start": 6.246,
+   "end": 9.73
+  },
+  {
+   "n": 5,
+   "voice": "narrator",
+   "text": "My accent?",
+   "start": 10.05,
+   "end": 10.874
+  },
+  {
+   "n": 6,
+   "voice": "narrator",
+   "text": "Accent doesn't score.",
+   "start": 11.134,
+   "end": 12.281
+  },
+  {
+   "n": 7,
+   "voice": "narrator",
+   "text": "Not famous?",
+   "start": 12.601,
+   "end": 13.544
+  },
+  {
+   "n": 8,
+   "voice": "narrator",
+   "text": "Fame doesn't score.",
+   "start": 13.804,
+   "end": 14.948
+  },
+  {
+   "n": 9,
+   "voice": "narrator",
+   "text": "No fancy camera?",
+   "start": 15.268,
+   "end": 16.27
+  },
+  {
+   "n": 10,
+   "voice": "narrator",
+   "text": "Camera quality and editing don't score.",
+   "start": 16.53,
+   "end": 18.476
+  },
+  {
+   "n": 11,
+   "voice": "narrator",
+   "text": "What scores: a clear story, a clear plan for the ten thousand dollars, and engagement in the Space.",
+   "start": 18.796,
+   "end": 24.231
+  },
+  {
+   "n": 12,
+   "voice": "narrator",
+   "text": "It's called One Hundred Dreams. One pitch, free to enter, until December eleventh.",
+   "start": 24.551,
+   "end": 29.339
+  },
+  {
+   "n": 13,
+   "voice": "reflection",
+   "text": "Can I be in it?",
+   "start": 29.739,
+   "end": 30.816
+  },
+  {
+   "n": 14,
+   "voice": "her",
+   "text": "You're in every take.",
+   "start": 31.116,
+   "end": 32.318
+  }
+ ]
+}
