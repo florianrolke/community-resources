@@ -6,7 +6,8 @@
   // works from <head> or <body>: the root is looked up the first time it is needed
   const R = () => document.querySelector('[data-composition-id]');
   const num = (k) => +R().dataset[k];
-  const cache = {};
+  const cache = Object.create(null);
+  const EASE = /^(none|(power[0-4]|quad|cubic|quart|quint|strong|sine|expo|circ|back|elastic|bounce|steps|linear)(\.(in|out|inOut))?(\([0-9.,\s]*\))?)$/;
   const S = {
     get root() { return R(); },
     get D() { return num('duration'); },
@@ -14,7 +15,15 @@
     get H() { return num('height'); },
     get V() { return S.H > S.W; },               // true for 9:16
     get u() { return Math.min(S.W, S.H) / 1080; }, // 1 unit = 1 px at a 1080 short side
-    ease(name) { return cache[name] || (cache[name] = name === 'none' ? (p) => p : gsap.parseEase(name)); },
+    ease(name) {                                 // names come from reel.json: only plain ease names, else a clear error
+      if (typeof name !== 'string' || !EASE.test(name)) throw new Error('unknown ease name: ' + String(name));
+      if (!Object.prototype.hasOwnProperty.call(cache, name)) {
+        const f = name === 'none' ? (p) => p : gsap.parseEase(name);
+        if (typeof f !== 'function') throw new Error('unknown ease name: ' + name);
+        cache[name] = f;
+      }
+      return cache[name];
+    },
     // eased 0..1 progress of a move that starts at `start` and lasts `dur`
     seg(t, start, dur, ease) {
       const p = Math.min(1, Math.max(0, (t - start) / dur));

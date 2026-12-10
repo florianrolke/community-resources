@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, Anchors, cli, load_json, safe_id, write_json  # noqa: E402
+from common import Reel, Anchors, check_length, cli, load_json, safe_id, write_json  # noqa: E402
 
 WD = 0.42   # length of a gold wipe in the page (scene.js)
 
@@ -134,6 +134,7 @@ def main(folder):
     R = Reel(folder)
     reel = R.data()
     T = R.timing()
+    check_length(T.get("duration"), "timing.json")
     words = load_json(R.words_path) if R.words_path.exists() else None
     A = Anchors(T, words)
     if words is None:

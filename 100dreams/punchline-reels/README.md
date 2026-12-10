@@ -67,7 +67,9 @@ The MP4 lands in `examples/and-the-rent/render/`. It has the same picture and ti
 voices. `events.py` prints two warnings (a short end card and one small line with little reading time): the example
 keeps the timing of the original. Your own reels should pass without them.
 
-To look at the page without rendering: `cd examples/and-the-rent/page` and `npx --no-install hyperframes@0.8.155 preview`.
+To look at the page without rendering: `python -X utf8 scripts/render.py examples/and-the-rent --preview` (it opens
+the HyperFrames preview in your browser; Ctrl+C stops it). Start the preview only this way: it runs the same safety
+checks as a render.
 
 ## Make your own
 
@@ -118,27 +120,34 @@ picture or voice is made.
 
 ## Running someone else's reel
 
-A reel folder is plain data (`reel.json`, prompts, pictures, voice files), and you may get one from someone else. The
-scripts treat it as untrusted and stop, with a message, instead of doing any of this:
+Treat a reel folder from someone else like a program, not like a document. Before you run any script on it, read its
+`reel.json` and look through the folder. The kit refuses the traps listed below, but it is not a sandbox: it does not
+make running unknown files safe in general.
 
-- **Writing outside the reel.** Every id that becomes part of a file name (still ids, line numbers, take names) may
-  hold only letters, digits, `_` and `-`. An id like `../../x` stops the script.
-- **Sending your files away.** A prompt must be a `.txt` file and a picture a `.png`, `.jpg`, `.jpeg` or `.webp` file,
-  inside the kit folder or the reel folder, so a `reel.json` cannot make `generate_stills.py` upload your `.env` or any
-  other file.
-- **Running code in the page.** The title is escaped, every number is forced to a number, every color must be `#hex`,
-  `rgb()` or `rgba()`, and every picture name is checked, so `reel.json` cannot put a script or an outside web address
-  into the page.
-- **Running a program it brought along.** `render.py` starts HyperFrames without a shell, from your PATH only, with
-  fixed arguments, and refuses to render while the reel or page folder holds a `package.json`, `node_modules`, `.npmrc`
-  or a program file (`.cmd`, `.bat`, `.exe`, `.ps1`, `.sh` ...). Your render name may hold letters, digits, spaces and
-  `. _ - ( )` only.
-- **Changing your settings.** Only the kit folder's own `.env` is read; a `.env` inside a reel folder is ignored.
-- **Leaking your keys.** Service addresses must be https:// (or your own computer), a redirect is refused so a key is
-  sent to that one address only, and a picture address returned by the image service must be https://.
+What the scripts check, and refuse with a message:
 
-The page loads one animation library (GSAP 3.14.2, pinned with an integrity hash) and two web fonts from public
-addresses while it renders. Still look at what you were given before you run it.
+- **Ids that become file names** (still ids, line numbers, take names, voice ids): letters, digits, `_` and `-` only,
+  so `../../x` cannot write outside the reel.
+- **Files that `reel.json` names** (`prompt`, `use`, references, a line's `file`, `words`): prompts must be `.txt`,
+  pictures `.png`, `.jpg`, `.jpeg` or `.webp`, voice files `.wav`, word times a plain `.json` name, and each must lie
+  inside the kit folder or the reel folder. `generate_stills.py` uploads only such files.
+- **Links**: a reel folder (or the kit's template folder) that holds a symbolic link or a junction anywhere inside it
+  is refused, because a script could write through it to a file elsewhere.
+- **What reaches the page**: the title is escaped, numbers are forced to numbers, colors must be `#hex`, `rgb()` or
+  `rgba()`, picture names, card types, visual kinds and ease names come from fixed lists or patterns. The page loads
+  only GSAP 3.14.2 (pinned with an integrity hash) and two Google fonts from the web.
+- **HyperFrames** (render and `--preview`): started without a shell, found on your PATH only, with checked arguments,
+  and on Windows without looking in the current folder. It does not start when the page folder holds anything besides
+  what `build_page.py` and HyperFrames write, when the reel folder holds npm files (`package.json`, `node_modules`,
+  `.npmrc` and the like), or when the page folder or any folder above it holds `node_modules/hyperframes` or
+  `node_modules/.bin/hyperframes*`. Your render name may hold letters, digits, spaces and `. _ - ( )` only.
+- **Settings**: only the kit folder's own `.env` is read.
+- **Keys**: service addresses must be `https://` (or `http://localhost` / `http://127.0.0.1` for a server on your
+  computer), redirects are refused, and a picture address returned by the image service must be `https://`.
+- **Size**: a reel longer than 180 s is refused.
+
+What the kit does not check: the pictures and sounds themselves (they are opened by Pillow, soundfile and ffmpeg), what
+your browser does with the preview, and anything outside these scripts.
 
 ## Costs
 

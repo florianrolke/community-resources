@@ -285,6 +285,7 @@ of the cuts it detects must have a sound starting between 0.30 s before and 0.12
 ## 8. Render and checks
 
 ```text
+python -X utf8 scripts/render.py <reel> --preview          (look at the page in your browser first; Ctrl+C stops it)
 python -X utf8 scripts/render.py <reel> [--name "My Reel - v1"] [--workers 2]
 python -X utf8 scripts/check.py <reel> [video.mp4] [--every 2]
 ```
@@ -318,11 +319,12 @@ These add proof but carry rules. The kit does not include any of it.
 
 ## 10. Safety with shared reels
 
-A reel folder from someone else is treated as untrusted: ids that become file names are checked, prompts and pictures
-must be text and image files inside the kit or the reel, the page gets only escaped text, numbers and checked colors,
-HyperFrames runs from your PATH without a shell and not at all next to a planted `package.json` or program file, only
-the kit's own `.env` is read, and keys go to https:// addresses only, with no redirects. README.md, "Running someone
-else's reel", lists it in full.
+Treat a reel folder from someone else like a program: read its `reel.json` and look through it before running
+anything. The scripts refuse the known traps (ids that would write outside the reel, files outside the kit or of the
+wrong type, links and junctions, markup or outside addresses in the page, planted npm or program files near the page,
+plain-http service addresses and redirects, reels over 180 s), but the kit is not a sandbox. Look at a page only with
+`render.py <reel> --preview`, which runs the same checks as a render. README.md, "Running someone else's reel", lists
+exactly what is checked.
 
 ## 11. Files
 
@@ -339,5 +341,5 @@ else's reel", lists it in full.
 | `scripts/events.py` | every time the page and the sound use (`events.json`) |
 | `scripts/sound.py`, `scripts/sfx.py` | the effects track |
 | `scripts/build_page.py` | the HyperFrames page |
-| `scripts/render.py`, `scripts/check.py` | the MP4, the contact sheet and the checks |
+| `scripts/render.py`, `scripts/check.py` | the preview, the MP4, the contact sheet and the checks |
 | `scripts/common.py` | shared helpers: the reel folder, keys, tools, never-overwrite names, time anchors |

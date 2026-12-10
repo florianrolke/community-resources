@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import IMG_H, IMG_W, TEMPLATE, Reel, cli, css_color, load_json, safe_id  # noqa: E402
+from common import EASE_RE, IMG_H, IMG_W, TEMPLATE, Reel, check_length, check_page, cli, css_color, load_json, no_links, safe_id  # noqa: E402
 
 
 def cover(src, dst):
@@ -42,11 +42,24 @@ def grain(dst, seed):
 def main(folder):
     R = Reel(folder)
     reel = R.data()
+    no_links(TEMPLATE, "the kit's template folder")
     EV = load_json(R.events_path)
-    try:
-        EV["D"] = float(EV["D"])
-    except (KeyError, TypeError, ValueError):
-        raise SystemExit("events.json has no duration: run events.py again")
+    EV["D"] = check_length(EV.get("D"), "events.json")
+    eases = []
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k == "ease":
+                    eases.append(v)
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(EV)
+    bad = [e for e in eases if not (isinstance(e, str) and EASE_RE.match(e))]
+    if bad:
+        raise SystemExit(f"bad ease name in events.json: {bad[0]!r} (run events.py again)")
     for k, v in (EV.get("colors") or {}).items():
         safe_id(k, "color name")
         css_color(v, f"color {k}", allow_var=False)
@@ -101,7 +114,8 @@ def main(folder):
         shutil.copy2(R.root / src, R.assets / dst)
     if [s for s in stand if s not in missing]:
         print(f"stand-in pictures used for: {', '.join(s for s in stand if s not in missing)}")
-    print(f"page/ ready: {EV['D']} s, {len(needed)} pictures, preview with: cd {R.page} && npx --no-install hyperframes@0.8.155 preview")
+    check_page(R)
+    print(f"page/ ready: {EV['D']} s, {len(needed)} pictures. Look at it with: python -X utf8 scripts/render.py {folder} --preview")
 
 
 if __name__ == "__main__":

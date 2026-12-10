@@ -17,7 +17,7 @@ import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sfx as X  # noqa: E402
-from common import Reel, cli, load_json  # noqa: E402
+from common import Reel, check_length, cli, load_json  # noqa: E402
 
 SR = X.SR
 LEAD = 0.24          # a swish_in is loudest 0.28 s in; start it 0.24 s before the cut
@@ -26,7 +26,7 @@ LEAD = 0.24          # a swish_in is loudest 0.28 s in; start it 0.24 s before t
 def main(folder):
     R = Reel(folder)
     EV = load_json(R.events_path)
-    D = EV["D"]
+    D = check_length(EV.get("D"), "events.json")
     N = int(D * SR)
     cues = np.zeros((N + SR * 3, 2))
     rng = np.random.default_rng(2026)

@@ -23,6 +23,7 @@ Time anchors used in reel.json (offsets need a decimal point):
 import json
 import os
 import re
+import shlex
 import sys
 import urllib.error
 import urllib.parse
@@ -109,6 +110,49 @@ def inside(path, roots, exts, what):
     raise SystemExit(f"bad {what}: {path} is outside the kit folder")
 
 
+EASE_RE = re.compile(r"^(none|(power[0-4]|quad|cubic|quart|quint|strong|sine|expo|circ|back|elastic|bounce|steps|linear)(\.(in|out|inOut))?(\([0-9.,\s]*\))?)$")
+CARD_TYPES = {"statement", "objection", "list", "steps"}
+VISUAL_KINDS = {"photo", "grid", "phone"}
+MAX_LENGTH = 180.0                                 # seconds; a reel is 30 to 36, so anything near this is a mistake
+
+
+def islink(p):
+    """A symbolic link or a Windows junction (older Pythons: a folder whose real path differs from its own)."""
+    p = str(p)
+    if os.path.islink(p):
+        return True
+    if hasattr(os.path, "isjunction"):
+        return os.path.isjunction(p)
+    a = os.path.abspath(p)                       # the last part points elsewhere when its real path is not its real
+    here = os.path.join(os.path.realpath(os.path.dirname(a)), os.path.basename(a))     # parent plus its own name
+    return os.path.isdir(p) and os.path.normcase(os.path.realpath(a)) != os.path.normcase(here)
+
+
+def no_links(folder, what):
+    """Stop when a folder holds a link or junction anywhere inside it: a script could write through it to a file
+    somewhere else on your computer."""
+    folder = str(folder)
+    found = [folder] if islink(folder) else []
+    for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
+        for n in dirnames + filenames:
+            q = os.path.join(dirpath, n)
+            if islink(q):
+                found.append(q)
+    if found:
+        raise SystemExit(f"refusing {what}: it holds a link or junction that points somewhere else:\n  "
+                         + "\n  ".join(found) + "\nReplace each with a real file or folder (or remove it) first.")
+
+
+def check_length(seconds, where):
+    try:
+        v = float(seconds)
+    except (TypeError, ValueError):
+        raise SystemExit(f"{where}: the length is not a number")
+    if not 0 < v <= MAX_LENGTH:
+        raise SystemExit(f"{where}: a total length of {v:g} s is not allowed (at most {MAX_LENGTH:g} s)")
+    return v
+
+
 def check_reel(d):
     """Stop on anything in reel.json that could write outside the reel, run in the page or reach the network."""
     if not isinstance(d, dict):
@@ -128,9 +172,17 @@ def check_reel(d):
         for r in s.get("refs", []):
             safe_id(r, "still reference")
 
+    for sc in (d.get("cards") or {}).get("scenes", []):
+        if sc.get("type", "statement") not in CARD_TYPES:
+            raise SystemExit(f"bad card type {sc.get('type')!r} (one of {', '.join(sorted(CARD_TYPES))})")
+        if sc.get("visual") and sc["visual"].get("kind") not in VISUAL_KINDS:
+            raise SystemExit(f"bad visual kind {sc['visual'].get('kind')!r} (one of {', '.join(sorted(VISUAL_KINDS))})")
+
     def walk(x):
         if isinstance(x, dict):
             for k, v in x.items():
+                if k == "ease" and not (isinstance(v, str) and EASE_RE.match(v)):
+                    raise SystemExit(f"bad ease name {v!r} (for example power2.out, sine.inOut, back.out(1.7), none)")
                 if k == "still":
                     safe_id(v, "still")
                 elif k == "color" and v is not None:
@@ -148,6 +200,7 @@ def check_reel(d):
 
 class Reel:
     def __init__(self, folder):
+        no_links(folder, f"the reel folder {folder}")
         self.root = Path(folder).resolve()
         self.path = self.root / "reel.json"
         if not self.path.exists():
@@ -322,6 +375,68 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 OPENER = urllib.request.build_opener(_NoRedirect)       # every request that carries a key goes through this
+
+
+# ---------------------------------------------------------------- HyperFrames, started safely
+PAGE_TOP = {"index.html", "scene.js", "studio.js", "events.js", "hyperframes.json", "meta.json", "assets",
+            ".hyperframes", "snaps"}
+ASSET_RE = re.compile(r"^(grain-[0-5]\.png|voice\.wav|sfx\.wav|[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.jpg)$")
+NPM_FILES = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "node_modules", ".npmrc", ".yarnrc",
+             ".yarnrc.yml", "pnpm-workspace.yaml")
+TOKEN_RE = re.compile(r"^[A-Za-z0-9@._/:=+-]+$")
+
+
+def check_page(R):
+    """Stop before HyperFrames runs in a page folder that holds anything build_page.py and HyperFrames do not write,
+    when the reel folder brings npm files, or when any folder above the page holds a local hyperframes package (npm
+    would run that one instead of the real one). Run by build_page.py and render.py (render and preview)."""
+    problems, unused = [], []
+    no_links(R.root, f"the reel folder {R.root}")
+    if R.page.exists():
+        for p in sorted(R.page.iterdir()):
+            if p.name not in PAGE_TOP:
+                problems.append(f"{p}  (build_page.py does not write this)")
+        if R.assets.exists():
+            used = set()
+            if R.events_path.exists():
+                try:
+                    used = set(re.findall(r'"still":\s*"([^"]+)"', R.events_path.read_text(encoding="utf-8")))
+                except OSError:
+                    pass
+            for p in sorted(R.assets.iterdir()):
+                if not p.is_file() or not ASSET_RE.match(p.name):
+                    problems.append(f"{p}  (not a picture, sound or grain file of the build)")
+                elif p.suffix == ".jpg" and p.name not in used:
+                    unused.append(p.name)
+    for n in NPM_FILES:
+        if (R.root / n).exists():
+            problems.append(f"{R.root / n}  (a reel folder never needs npm files)")
+    for d in [R.page] + list(R.page.parents):
+        nm = d / "node_modules"
+        hits = [nm / "hyperframes"] if (nm / "hyperframes").exists() else []
+        if (nm / ".bin").is_dir():
+            hits += sorted((nm / ".bin").glob("hyperframes*"))
+        problems += [f"{h}  (npm would run this local hyperframes instead of the real one)" for h in hits]
+    if problems:
+        raise SystemExit("refusing to run HyperFrames here:\n  " + "\n  ".join(problems)
+                         + "\nIf you did not put these there yourself, do not run this reel.")
+    if unused:
+        print(f"  note: pictures left in page/assets from an earlier build (not used): {', '.join(unused)}")
+
+
+def hyperframes_call(R, args):
+    """The HyperFrames command as a list (program from the PATH, checked arguments) and its environment (Windows: no
+    lookup in the current folder). Runs check_page() first. Use with subprocess.run(cmd, cwd=page, env=env)."""
+    check_page(R)
+    tokens = [t.strip('"').strip("'") for t in shlex.split(hyperframes_cmd(), posix=(sys.platform != "win32"))]
+    exe = which(tokens[0])
+    if not exe:
+        raise SystemExit(f"{tokens[0]} not found on the PATH (install Node.js, or set HYPERFRAMES_CMD in the kit's .env)")
+    for t in tokens[1:] + list(args):
+        if not TOKEN_RE.match(t):
+            raise SystemExit(f"refusing a command argument with unusual characters: {t!r}")
+    env = {**os.environ, "NoDefaultCurrentDirectoryInExePath": "1"}
+    return [exe] + tokens[1:] + list(args), env
 
 
 def hyperframes_cmd():

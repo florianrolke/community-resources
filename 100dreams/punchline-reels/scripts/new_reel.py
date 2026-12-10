@@ -10,11 +10,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import TEMPLATE, cli  # noqa: E402
+from common import TEMPLATE, cli, no_links  # noqa: E402
 
 
 def main(folder):
     d = Path(folder)
+    no_links(TEMPLATE, "the kit's template folder")
     if (d / "reel.json").exists():
         raise SystemExit(f"{d} already has a reel.json")
     d.mkdir(parents=True, exist_ok=True)
