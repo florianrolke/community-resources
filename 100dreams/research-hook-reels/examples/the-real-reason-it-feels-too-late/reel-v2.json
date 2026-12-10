@@ -1,0 +1,156 @@
+{
+ "title": "The Real Reason It Feels Too Late",
+ "colors": {"ink": "#1B1712", "paper": "#FFFDF7", "gold": "#E2B13C", "gold2": "#B98510", "goldl": "#F6E3A6", "cream": "#FBF4E2", "muted": "#5A5040"},
+
+ "voices": {
+  "narrator": {"reference_id": "paste-a-fish-audio-voice-id", "speed": 1.05}
+ },
+
+ "lines": [
+  {"n": 1,  "voice": "narrator", "text": "The fastest-growing startups, the top one in a thousand."},
+  {"n": 2,  "voice": "narrator", "text": "Their founders started at 45, on average.", "say": "Their founders started at forty-five, on average."},
+  {"n": 3,  "voice": "narrator", "text": "Still, people ask: \"Is it too late to learn AI at my age?\""},
+  {"n": 4,  "voice": "narrator", "text": "Or: \"Am I too late to start programming at 38 with AI changing everything?\"", "say": "Or: \"Am I too late to start programming at thirty-eight with AI changing everything?\""},
+  {"n": 5,  "voice": "narrator", "text": "It's not really about age. It's the fear the window already closed."},
+  {"n": 6,  "voice": "narrator", "text": "At 41, she opens the same tutorial every night.", "say": "At forty-one, she opens the same tutorial every night."},
+  {"n": 7,  "voice": "narrator", "text": "Her son asks, \"Mom, is that homework?\""},
+  {"n": 8,  "voice": "narrator", "text": "She laughs, and closes the laptop."},
+  {"n": 9,  "voice": "narrator", "text": "That night, it felt like proof she was late."},
+  {"n": 10, "voice": "narrator", "text": "A birthday isn't proof. Your attempts are."},
+  {"n": 11, "voice": "narrator", "text": "One real task. Twenty minutes a day, five days in a row."},
+  {"n": 12, "voice": "narrator", "text": "The window didn't close. Only the laptop did."}
+ ],
+
+ "pauses": {"lead": 0.30, "default": 0.34, "maxpause": 0.24, "tail": 3.40,
+            "after": {"1": 0.30, "2": 0.60, "3": 0.45, "4": 0.50, "5": 0.70, "6": 0.32, "7": 0.36, "8": 0.40, "9": 0.60, "10": 0.45, "11": 0.65}},
+
+ "stills": [
+  {"id": "ref-lead", "prompt": "prompts/ref-lead.txt"},
+  {"id": "ref-son",  "prompt": "prompts/ref-son.txt"},
+  {"id": "a01", "prompt": "prompts/a01.txt", "refs": ["ref-lead"]},
+  {"id": "a02", "prompt": "prompts/a02.txt", "refs": ["ref-lead"]},
+  {"id": "b01", "prompt": "prompts/b01.txt", "refs": ["ref-lead"]},
+  {"id": "b02", "prompt": "prompts/b02.txt", "refs": ["ref-lead"]},
+  {"id": "c01", "prompt": "prompts/c01.txt", "refs": ["ref-lead"]},
+  {"id": "d01", "prompt": "prompts/d01.txt", "refs": ["ref-lead", "ref-son"]},
+  {"id": "d02", "prompt": "prompts/d02.txt", "refs": ["ref-son"]},
+  {"id": "d03", "prompt": "prompts/d03.txt", "refs": ["ref-lead"]},
+  {"id": "d04", "prompt": "prompts/d04.txt", "refs": ["ref-lead"]},
+  {"id": "e01", "prompt": "prompts/e01.txt", "refs": ["ref-lead"]},
+  {"id": "f01", "prompt": "prompts/f01.txt", "refs": ["ref-lead"]},
+  {"id": "g01", "prompt": "prompts/g01.txt", "refs": ["ref-lead"]},
+  {"id": "g02", "prompt": "prompts/g02.txt", "refs": ["ref-lead", "ref-son"]},
+  {"id": "h01", "prompt": "prompts/h01.txt", "refs": ["ref-lead"]}
+ ],
+
+ "skit": {
+  "clock": "TUE 8:12 AM",
+  "shots": [
+   {"still": "a01", "at": 0, "cam": [0.50, 0.42, 1.00], "move": {"at": "+0.00", "dur": 3.2, "ease": "sine.inOut", "to": [0.50, 0.38, 1.08]}}
+  ],
+  "captions": [
+   {"line": 1, "top": 1300, "rows": [["The", "*fastest-growing", "startups,"], ["the", "top", "*one", "*in", "*a", "*thousand."]]}
+  ],
+  "wipe": "end:1+0.20"
+ },
+
+ "cards": {
+  "whip": 0.44,
+  "wipe": "end:5+0.30",
+  "scenes": [
+   {"type": "statement",
+    "rows": [
+     {"words": "FOUNDERS STARTED AT", "at": ["word:2:1-0.03", "word:2:2-0.03", "word:2:3-0.03"], "top": 250, "size": 96},
+     {"words": "45", "at": "word:2:4-0.03", "top": 356, "size": 300, "gold": [[0, "word:2:4+0.12"]]}
+    ],
+    "small": [
+     {"text": "ON AVERAGE", "pill": true, "top": 680, "size": 44, "at": "word:2:5-0.03"},
+     {"text": "Top 1 in 1,000 new U.S. ventures: mean age 45.0", "top": 774, "size": 30, "at": "word:2:4+0.10"},
+     {"text": "Azoulay et al., AER: Insights, 2020", "top": 816, "size": 30, "at": "word:2:4+0.10"}
+    ],
+    "visual": {"kind": "photo", "still": "a02", "at": "+0.15", "rect": [150, 890, 780, 630],
+               "cam": [0.50, 0.38, 1.0], "to": [0.50, 0.36, 1.06], "tilt": [-4, -1.2]}},
+
+   {"type": "statement", "at": "line:3-0.39",
+    "rows": [
+     {"words": "STILL, PEOPLE ASK:", "at": "words:3:0:3-0.03", "top": 250, "size": 80},
+     {"words": "“IS IT TOO LATE", "at": "words:3:3:7-0.03", "top": 352, "size": 124, "gold": [[2, "word:3:5+0.12"], [3, "word:3:6+0.12"]]},
+     {"words": "TO LEARN AI", "at": "words:3:7:10-0.03", "top": 484, "size": 124},
+     {"words": "AT MY AGE?”", "at": "words:3:10:13-0.03", "top": 616, "size": 124}
+    ],
+    "small": [
+     {"text": "ASKED ON YOUTUBE", "pill": true, "top": 778, "size": 40, "at": "word:3:3-0.03"},
+     {"text": "65 likes, checked Dec 6, 2026", "top": 872, "size": 30, "at": "word:3:3+0.10"}
+    ],
+    "visual": {"kind": "photo", "still": "b01", "at": "+0.20", "rect": [150, 940, 780, 580],
+               "cam": [0.50, 0.36, 1.0], "to": [0.50, 0.34, 1.06], "tilt": [3, 0.8]}},
+
+   {"type": "statement", "at": "line:4-0.39",
+    "rows": [
+     {"words": "OR:", "at": "word:4:0-0.03", "top": 250, "size": 80},
+     {"words": "“AM I TOO LATE", "at": "words:4:1:5-0.03", "top": 346, "size": 112, "gold": [[2, "word:4:3+0.12"], [3, "word:4:4+0.12"]]},
+     {"words": "TO START PROGRAMMING", "at": "words:4:5:8-0.03", "top": 466, "size": 92},
+     {"words": "AT 38 WITH AI", "at": "words:4:8:12-0.03", "top": 572, "size": 112},
+     {"words": "CHANGING EVERYTHING?”", "at": "words:4:12:14-0.03", "top": 692, "size": 92}
+    ],
+    "small": [
+     {"text": "ASKED ON REDDIT", "pill": true, "top": 836, "size": 40, "at": "word:4:1-0.03"},
+     {"text": "83 upvotes, checked Dec 6, 2026", "top": 930, "size": 30, "at": "word:4:1+0.10"}
+    ],
+    "visual": {"kind": "photo", "still": "b02", "at": "+0.20", "rect": [150, 1000, 780, 540],
+               "cam": [0.50, 0.36, 1.0], "to": [0.50, 0.34, 1.06], "tilt": [-3, -0.8]}},
+
+   {"type": "objection", "at": "line:5-0.39",
+    "question": {"text": "TOO OLD?", "size": 170, "at": "word:5:0-0.05", "strike": "word:5:4-0.02"},
+    "rows": [
+     {"words": "IT'S THE FEAR", "at": "words:5:5:8-0.03", "top": 466, "size": 110},
+     {"words": "THE WINDOW", "at": "words:5:8:10-0.03", "top": 588, "size": 120},
+     {"words": "ALREADY CLOSED.", "at": "words:5:10:12-0.03", "top": 718, "size": 120, "gold": [[1, "word:5:11+0.12"]]}
+    ],
+    "visual": {"kind": "photo", "still": "c01", "at": "+0.20", "rect": [150, 900, 780, 620],
+               "cam": [0.50, 0.38, 1.0], "to": [0.50, 0.36, 1.06], "tilt": [4, 1.2]}}
+  ]
+ },
+
+ "payoff": {
+  "clock": "THAT WEEK",
+  "timecode_start": 2170,
+  "shots": [
+   {"still": "d01", "at": "ev:wipe2", "cam": [0.50, 0.42, 1.00], "move": {"at": "+0.30", "dur": 2.4, "to": [0.52, 0.40, 1.08]}},
+   {"still": "d02", "at": "word:7:0-0.06", "cam": [0.50, 0.38, 1.04], "move": {"dur": 1.6, "to": [0.50, 0.36, 1.10]}},
+   {"still": "d03", "at": "word:8:0-0.12", "cam": [0.50, 0.38, 1.02], "move": {"dur": 1.0, "to": [0.50, 0.37, 1.08]}},
+   {"still": "d04", "at": "word:8:3-0.06", "cam": [0.50, 0.55, 1.00], "move": {"dur": 1.2, "ease": "power2.out", "to": [0.50, 0.57, 1.08]}},
+   {"still": "e01", "at": "word:9:0-0.06", "cam": [0.50, 0.40, 1.02], "move": {"dur": 2.4, "to": [0.50, 0.38, 1.10]}},
+   {"still": "f01", "at": "word:10:0-0.06", "cam": [0.50, 0.40, 1.00], "move": {"dur": 2.6, "to": [0.52, 0.38, 1.07]}},
+   {"still": "g01", "at": "word:11:0-0.06", "cam": [0.50, 0.40, 1.02], "move": {"dur": 1.6, "to": [0.50, 0.38, 1.08]}},
+   {"still": "g02", "at": "word:11:3-0.06", "cam": [0.50, 0.38, 1.00], "move": {"dur": 2.2, "to": [0.52, 0.36, 1.07]}}
+  ],
+  "captions": [
+   {"line": 6,  "top": 1300, "rows": [["At", "*41,", "she", "opens"], ["the", "same", "tutorial", "every", "night."]]},
+   {"line": 7,  "top": 1300, "rows": [["Her", "son", "asks,"], ["*“Mom,", "*is", "*that", "*homework?”"]]},
+   {"line": 8,  "top": 1300, "rows": [["She", "laughs,", "and"], ["closes", "the", "laptop."]]},
+   {"line": 9,  "top": 1300, "rows": [["That", "night,", "it", "felt"], ["like", "*proof", "she", "was", "late."]]},
+   {"line": 10, "top": 1300, "rows": [["A", "birthday", "isn't", "proof."], ["*Your", "*attempts", "*are."]]}
+  ],
+  "tags": [
+   {"at": "word:11:0+0.06", "text": "1 REAL TASK", "top": 1120},
+   {"at": "word:11:3+0.06", "text": "20 MINUTES A DAY", "top": 1250},
+   {"at": "word:11:7+0.06", "text": "5 DAYS IN A ROW", "top": 1380}
+  ],
+  "wipe": "end:11+0.15"
+ },
+
+ "end": {
+  "band": {"still": "h01", "cam": [0.50, 0.40, 1.0], "to": [0.52, 0.38, 1.06]},
+  "title": {"words": "THE WINDOW DIDN'T CLOSE.", "size": 78, "at": "words:12:0:4-0.03"},
+  "plate_at": "+0.12",
+  "underline_at": "word:12:3+0.10",
+  "lines": [
+   {"text": "ONLY THE LAPTOP DID.", "pill": true, "top": 600, "size": 62, "at": "word:12:4-0.03"},
+   {"text": "YOUR NAME", "top": 740, "size": 34, "ls": 3, "color": "var(--ink)", "at": "end:12+0.30"}
+  ],
+  "polaroid": {"still": "d04", "label": "LAST NIGHT", "at": "word:12:6+0.05", "x": 60, "top": 900, "w": 400, "h": 470, "cam": [0.50, 0.55, 1.0]}
+ },
+
+ "sound": {"voice_lufs_if_silent": -15.3}
+}

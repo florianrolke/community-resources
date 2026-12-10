@@ -1,0 +1,25 @@
+# keys (this kit has none, but a reel folder you build next to it may)
+.env
+.env.*
+!.env.example
+
+# renders and working files from building a reel with ../punchline-reels
+render/
+renders/
+*.mp4
+!examples/*/*-preview.mp4
+.hyperframes/
+snaps/
+page/
+stand-in/
+takes/
+voice/
+reels/
+voice-track.wav
+sfx-track.wav
+events.json
+
+# Python and editors
+__pycache__/
+*.log
+.DS_Store
