@@ -10,15 +10,32 @@ examples/demo/media/
 examples/demo/music/
 renders/
 
-# your own reels, footage and music
+# your own reels, footage, photos and music (git matches these case-insensitively on Windows only)
 reels/
 media/
 music/
 *.wav
+*.WAV
+*.mp3
+*.m4a
 *.mp4
+*.MP4
+*.m4v
 *.mov
 *.MOV
+*.heic
+*.HEIC
+*.jpg
+*.JPG
+*.jpeg
+*.png
+*.PNG
 !examples/demo/demo-example.mp4
+!examples/demo/demo-example-sheet.jpg
+
+# your consent and do-not-use lists stay private
+consent.csv
+do-not-use.csv
 
 # fonts are downloaded by you (Open Font License), not shipped
 fonts/*.ttf

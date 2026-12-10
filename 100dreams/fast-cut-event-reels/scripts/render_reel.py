@@ -1,12 +1,14 @@
 """Render the silent picture of a reel from a cut JSON: beat cuts, punch zooms, whip pans, zoom-through and push
 transitions, RGB split hits, split screen, light leaks and kinetic titles. Reads the media; never overwrites an output.
 
-Usage: python -X utf8 scripts/render_reel.py <cut.json> <out.mp4>
+Usage: python -X utf8 scripts/render_reel.py <cut.json> <out.mp4> [--allow-absolute]
 
 The picture math is the one of the reels in examples/dubai-future-week, unchanged. ffmpeg comes from FFMPEG or the
 PATH, the title font from the kit's fonts folder or the system (scripts/common.py). Every file the cut names is
 checked first: it must lie inside its folder (media_dir, overlay_dir) and have a video or picture extension.
-Usually run through scripts/reel.py render, which also mixes the sound.
+Folders must lie under the cut file's folder or be the kit's own, unless --allow-absolute is given (your own
+trusted cut). ffmpeg reads the media as local files with media demuxers only. Usually run through
+scripts/reel.py render, which also mixes the sound.
 """
 import json, math, os, subprocess, sys
 import numpy as np
@@ -32,7 +34,8 @@ def media(name, photo=False):
 
 def video_frames(path, t_in, n, speed=1.0, w=W, h=H):
     vf = f"setpts=PTS/{speed},fps=30,scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}"
-    cmd = [FFMPEG, "-v", "error", "-threads", "4", "-ss", f"{t_in:.3f}", "-i", path, "-vf", vf,
+    cmd = [FFMPEG, "-v", "error", "-threads", "4", "-ss", f"{t_in:.3f}", *common.FFMPEG_FILE_IN, "-i", path,
+           "-vf", vf,
            "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     arr = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
@@ -316,11 +319,12 @@ def draw_texts(frame, t, texts):
 
 def main():
     global ACCENT
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--allow-absolute"]
+    if len(args) != 2:
         sys.exit(__doc__)
-    cfg, dirs = common.open_cut(sys.argv[1])
+    cfg, dirs = common.open_cut(args[0], allow_absolute=len(args) < len(sys.argv) - 1)
     DIRS.update(dirs)
-    out = sys.argv[2]
+    out = args[1]
     if os.path.exists(out):
         sys.exit(f"refusing to overwrite {out}")
     ACCENT = tuple(cfg.get("accent", ACCENT))
@@ -340,7 +344,8 @@ def main():
     lut = np.clip((lut - 0.5) * 1.10 + 0.5 + 0.06 * np.sin(2 * np.pi * (lut - 0.5)) * -0.5, 0, 1) * 255
 
     enc = subprocess.Popen(
-        [FFMPEG, "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-",
+        [FFMPEG, "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30",
+         *common.FFMPEG_PIPE_IN, "-i", "-",
          "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest",
          "-c:v", "libx264", "-profile:v", "high", "-crf", "18", "-preset", "medium", "-threads", "4",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-n", out],

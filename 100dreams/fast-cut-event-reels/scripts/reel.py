@@ -1,7 +1,7 @@
 """Fast-Cut Event Reels: one cut JSON in, one finished 1080 x 1920 reel out. Python, OpenCV and ffmpeg, $0.
 
     python -X utf8 scripts/reel.py new    <folder> [--grid hook|people]
-    python -X utf8 scripts/reel.py check  <cut.json> [<cut.json> ...]
+    python -X utf8 scripts/reel.py check  <cut.json> [<cut.json> ...] [--allow-absolute]
     python -X utf8 scripts/reel.py frames <cut.json> [--name "My event - v1"] [--out <folder>]
     python -X utf8 scripts/reel.py render <cut.json> [--name "My event - v1"] [--out <folder>]
     python -X utf8 scripts/reel.py batch  <cut.json> <cut.json> ... [--jobs 2] [--out <folder>]
@@ -20,6 +20,9 @@ batch   check the batch, then render several cuts, two at a time by default (at 
 
 Outputs go to renders/<name>/ inside the kit folder, or <out>/<name>/ with --out. Nothing is ever overwritten: an
 existing output stops that job, so pick a new --name. Media is only read.
+
+Folders in a cut must lie under the cut file's folder or be the kit's own sounds, overlays or fonts folder.
+--allow-absolute (check, frames, render, batch) accepts any local folder: use it only for your own trusted cuts.
 
 Next to a cut file you may keep two lists (CSV, UTF-8), one row per file, or a range like IMG_8821.JPG to IMG_8825.JPG:
   do-not-use.csv   columns file,reason          a listed file in the cut is an error (IDs, tickets, screens ...)
@@ -57,7 +60,8 @@ def cut_stem(path):
 def clip_length(ffmpeg, path, cache={}):
     """Seconds of a clip, read from ffmpeg's header line (None when it cannot tell)."""
     if path not in cache:
-        p = subprocess.run([ffmpeg, "-hide_banner", "-nostdin", "-i", str(path)], capture_output=True, text=True,
+        p = subprocess.run([ffmpeg, "-hide_banner", "-nostdin", *common.FFMPEG_FILE_IN, "-i", str(path)],
+                           capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", p.stderr)
         cache[path] = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else None
@@ -65,7 +69,7 @@ def clip_length(ffmpeg, path, cache={}):
 
 
 # ---------------------------------------------------------------- check
-def check(cut_path, probe=True):
+def check(cut_path, probe=True, allow_absolute=False):
     """(errors, warnings) for one cut JSON."""
     try:
         cfg = common.load_cut(cut_path)
@@ -79,7 +83,7 @@ def check(cut_path, probe=True):
     cfg.setdefault("texts", [])
     template = bool(cfg.get("template"))
     try:
-        dirs = common.cut_dirs(cfg, cut_path)
+        dirs = common.cut_dirs(cfg, cut_path, allow_absolute)
     except SystemExit as e:
         return [str(e)], warnings
     ffmpeg = None
@@ -132,19 +136,25 @@ def check(cut_path, probe=True):
         p = resolved.get(("media", s["file"]))
         if p and p.is_file():
             try:
-                from PIL import Image, ImageOps
-                with Image.open(p) as im:
-                    pw, ph = ImageOps.exif_transpose(im).size
-            except Exception as e:  # a broken or unknown picture
-                errors.append(f"shot {i}: {s['file']} cannot be opened as a picture ({e.__class__.__name__})")
+                pw, ph = common.photo_size(p)
+            except (Exception, SystemExit) as e:  # a broken, unknown or oversized picture
+                why = str(e)[:100] or e.__class__.__name__
+                errors.append(f"shot {i}: {s['file']} cannot be used as a picture ({why})")
                 continue
-            if x + w > pw or y + h > ph:
+            why = common.crop_problem(s["crop"], (pw, ph))
+            if why:
+                errors.append(f"shot {i}: {why}")
+            elif x + w > pw or y + h > ph:
                 warnings.append(f"shot {i}: crop [{x}, {y}, {w}, {h}] goes past the edge of {s['file']} "
                                 f"({pw} x {ph} upright); the edge shows black")
     # lists next to the cut
     folder = Path(cut_path).resolve().parent
-    banned = common.read_list(folder / "do-not-use.csv")
-    consent = common.read_list(folder / "consent.csv")
+    banned, consent = {}, {}
+    try:
+        banned = common.read_list(folder / "do-not-use.csv")
+        consent = common.read_list(folder / "consent.csv")
+    except SystemExit as e:  # a list that cannot be read is an error, not a pass
+        errors.append(str(e))
     used = {Path(n.replace("\\", "/")).name.upper(): n for k, n, _, _ in common.cut_files(cfg) if k == "media"}
     for up, name in sorted(used.items()):
         if up in banned:
@@ -180,8 +190,8 @@ def check(cut_path, probe=True):
     return errors, warnings
 
 
-def report(cut_path, probe=True):
-    errors, warnings = check(cut_path, probe)
+def report(cut_path, probe=True, allow_absolute=False):
+    errors, warnings = check(cut_path, probe, allow_absolute)
     print(f"{Path(cut_path).name}: {len(errors)} errors, {len(warnings)} warnings")
     for line in errors:
         print("  ERROR  ", line)
@@ -190,13 +200,14 @@ def report(cut_path, probe=True):
     return not errors
 
 
-def batch_repeats(cuts):
+def batch_repeats(cuts, allow_absolute=False):
     """Clips and titles that appear in more than one cut of a batch."""
     clips, titles = {}, {}
     for c in cuts:
         try:
             cfg = common.load_cut(c)
-            media = common.resolve_dir(cfg.get("media_dir"), Path(c).resolve().parent, "media_dir")
+            media = common.resolve_dir(cfg.get("media_dir"), Path(os.path.abspath(c)).parent, "media_dir",
+                                       allow_absolute)
         except SystemExit:
             continue
         name = Path(c).name
@@ -215,14 +226,14 @@ def batch_repeats(cuts):
 
 
 # ---------------------------------------------------------------- frames at the in-points
-def frames(cut_path, name=None, out_root=None):
+def frames(cut_path, name=None, out_root=None, allow_absolute=False):
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     cut_path = Path(cut_path).resolve()
     name = common.safe_label(name or cut_stem(cut_path), "name")
-    cfg, dirs = common.open_cut(cut_path)
+    cfg, dirs = common.open_cut(cut_path, allow_absolute)
     ffmpeg = common.find_ffmpeg()
-    out_dir = Path(out_root).resolve() / name if out_root else RENDERS_DIR / name
+    out_dir = common.resolve_out(out_root) / name if out_root else RENDERS_DIR / name
     sheet = out_dir / f"{name} - in-points.jpg"
     if sheet.exists():
         common.fail(f"output exists: {sheet} (pick a new --name)")
@@ -249,7 +260,8 @@ def frames(cut_path, name=None, out_root=None):
             path = common.resolve_file(dirs["media"], b["file"], common.VIDEO_EXT, f"shot {i}")
             raw = b""
             if path.is_file():
-                raw = subprocess.run([ffmpeg, "-v", "error", "-nostdin", "-ss", f"{b['in']:.3f}", "-i", str(path),
+                raw = subprocess.run([ffmpeg, "-v", "error", "-nostdin", "-ss", f"{b['in']:.3f}",
+                                      *common.FFMPEG_FILE_IN, "-i", str(path),
                                       "-vf", f"scale={tw}:{th}:force_original_aspect_ratio=increase,crop={tw}:{th}",
                                       "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                                      capture_output=True).stdout
@@ -285,20 +297,21 @@ def run(cmd, log):
                               creationflags=flags).returncode
 
 
-def render(cut_path, name=None, out_root=None):
+def render(cut_path, name=None, out_root=None, allow_absolute=False):
     cut_path = Path(cut_path).resolve()
     try:
         name = common.safe_label(name or cut_stem(cut_path), "render name")
         cfg = common.load_cut(cut_path)
         ffmpeg = common.find_ffmpeg()
+        out_base = common.resolve_out(out_root) if out_root else RENDERS_DIR
     except SystemExit as e:
         return f"{Path(cut_path).name}: stopped, {e}"
     if cfg.get("template"):
         return (f"{name}: stopped, {cut_path.name} is a template or a reference; start your own with "
                 "scripts/reel.py new <folder>")
-    if not report(cut_path):
+    if not report(cut_path, True, allow_absolute):
         return f"{name}: stopped, the cut has errors"
-    out_dir = Path(out_root).resolve() / name if out_root else RENDERS_DIR / name
+    out_dir = out_base / name
     silent, final = out_dir / f"{name} - silent.mp4", out_dir / f"{name}.mp4"
     hook, sheet = out_dir / f"{name} - hook.jpg", out_dir / f"{name} - sheet.jpg"
     for p in (silent, final, hook, sheet, out_dir / f"{name}_mix.wav"):
@@ -306,17 +319,19 @@ def render(cut_path, name=None, out_root=None):
             return f"{name}: stopped, output exists: {p} (pick a new --name)"
     out_dir.mkdir(parents=True, exist_ok=True)
     log = out_dir / f"{name} - log.txt"
-    py =[sys.executable, "-X", "utf8"]
-    if run(py + [SCRIPTS / "render_reel.py", cut_path, silent], log) or not silent.is_file():
+    py = [sys.executable, "-X", "utf8"]
+    flag = ["--allow-absolute"] if allow_absolute else []
+    if run(py + [SCRIPTS / "render_reel.py", cut_path, silent] + flag, log) or not silent.is_file():
         return f"{name}: picture render failed, see {log}"
     if cfg.get("audio"):
-        if run(py + [SCRIPTS / "mix_audio.py", cut_path, silent, final], log) or not final.is_file():
+        if run(py + [SCRIPTS / "mix_audio.py", cut_path, silent, final] + flag, log) or not final.is_file():
             return f"{name}: audio mix failed, see {log}"
     else:
         final = silent
-    run([ffmpeg, "-v", "error", "-nostdin", "-n", "-i", final, "-vf",
+    run([ffmpeg, "-v", "error", "-nostdin", "-n", *common.FFMPEG_FILE_IN, "-i", final, "-vf",
          "select='lt(n,36)*not(mod(n,3))',scale=270:480,tile=12x1", "-frames:v", "1", hook], log)
-    run([ffmpeg, "-v", "error", "-nostdin", "-n", "-i", final, "-vf", "fps=3,scale=216:384,tile=12x5",
+    run([ffmpeg, "-v", "error", "-nostdin", "-n", *common.FFMPEG_FILE_IN, "-i", final, "-vf",
+         "fps=3,scale=216:384,tile=12x5",
          "-frames:v", "1", sheet], log)
     loud = ""
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -327,7 +342,7 @@ def render(cut_path, name=None, out_root=None):
 
 # ---------------------------------------------------------------- new
 def new(folder, grid):
-    folder = Path(folder)
+    folder = Path(common.guard_local(str(folder), "folder"))
     common.safe_label(folder.name, "folder name")
     if folder.exists() and any(folder.iterdir()):
         common.fail(f"{folder} already holds files; pick a new folder (nothing is overwritten)")
@@ -369,6 +384,8 @@ def main():
     ap.add_argument("--out", help="folder for the outputs (default: renders/ in the kit folder)")
     ap.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help=f"batch: renders at a time (1 to {MAX_JOBS})")
     ap.add_argument("--grid", choices=sorted(GRIDS), default="hook", help="new: hook (18 s) or people (16 s)")
+    ap.add_argument("--allow-absolute", action="store_true",
+                    help="accept folders outside the cut's folder (only for your own trusted cuts)")
     a = ap.parse_args()
     if a.command == "new":
         if len(a.paths) != 1:
@@ -378,12 +395,12 @@ def main():
     if a.command == "frames":
         if len(a.paths) != 1:
             ap.error("frames takes one cut")
-        frames(a.paths[0], a.name, a.out)
+        frames(a.paths[0], a.name, a.out, a.allow_absolute)
         return 0
     if a.command == "check":
-        ok = all([report(c) for c in a.paths])
+        ok = all([report(c, True, a.allow_absolute) for c in a.paths])
         if len(a.paths) > 1:
-            rep = batch_repeats(a.paths)
+            rep = batch_repeats(a.paths, a.allow_absolute)
             print(f"batch: {len(rep)} repeats" + (" (in a batch, a clip or a title belongs to one reel)" if rep else ""))
             for line in rep:
                 print("  warning", line)
@@ -396,16 +413,16 @@ def main():
     if a.command == "render":
         if len(a.paths) != 1:
             ap.error("render takes one cut; use batch for several")
-        line = render(a.paths[0], a.name, a.out)
+        line = render(a.paths[0], a.name, a.out, a.allow_absolute)
         print(line)
         return 0 if ": done," in line else 1
     if a.name:
         ap.error("batch names each render after its cut file; --name is for render")
-    for line in batch_repeats(a.paths):
+    for line in batch_repeats(a.paths, a.allow_absolute):
         print("  warning", line)
     results = []
     with ThreadPoolExecutor(max_workers=max(1, min(a.jobs, MAX_JOBS))) as pool:
-        for line in pool.map(lambda c: render(c, None, a.out), a.paths):
+        for line in pool.map(lambda c: render(c, None, a.out, a.allow_absolute), a.paths):
             print(line)
             results.append(": done," in line)
     return 0 if all(results) else 1

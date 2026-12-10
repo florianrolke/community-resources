@@ -621,7 +621,8 @@ def music(total=20.0):
 def write_clip(path, make, ffmpeg):
     frame = make()
     cmd = [ffmpeg, "-v", "error", "-nostdin", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+           *common.FFMPEG_PIPE_IN, "-i", "-",
+           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
            "-movflags", "+faststart", "-n", str(path)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(N):

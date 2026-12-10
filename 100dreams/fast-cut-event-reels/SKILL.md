@@ -191,7 +191,8 @@ their grids; when you keep every `t` and `d`, the sound stays right.
 }
 ```
 
-Folders are relative to the cut file (or full paths on your computer). File names are relative to their folder and
+Folders are relative to the cut file and lie under it, or are the kit's `sounds/`, `overlays/` or `fonts/`
+(`--allow-absolute` lets your own cuts use full paths). File names are relative to their folder and
 may hold sub folders written with `/`.
 
 **Shots** (one after the other, no gaps; `t` + `d` of the last one = `duration`):
@@ -213,15 +214,19 @@ may hold sub folders written with `/`.
 **Leaks:** `{"t": 0.9, "file": "leak-orange-a.mp4"}` from `overlay_dir` (the kit's `overlays/`).
 
 **Audio:** `"dir"` (the sound effects folder, the kit's `sounds/`), `"music"`: `{"dir": "music", "file", "in",
-"gain_db"}`, `"sfx"`: `[{"file", "t", optional "in", "d", "gain_db", "fade_in", "fade_out"}]` (a fade_out needs "d").
-Extra keys such as `"why"` are notes and are ignored.
+"gain_db", optional "fade_in", "fade_out"}`, `"sfx"`: `[{"file", "t", optional "in", "d", "gain_db", "fade_in",
+"fade_out"}]` (a fade_out needs "d"). A sound cue may carry a `"why"` note.
 
 **Texts:** `t`, `d`, `lines` (1 or 2), optional `kicker`, `size`, `ksize`, `cy`, `fast`, `slam`, `hold_end`, `nobar`,
 `pill`.
 
 **Annotations** (the renderer ignores them; the checker reads them): `story` at the top; `when` (YYYY-MM-DD),
 `where`, `who`, `shows` on every shot; `proof`, optional `when`, `source`, `proof_on_screen` on titles; `contrast`:
-true on at most 2 shots that come from another day on purpose.
+true on at most 2 shots that come from another day on purpose. Any object may carry a short `"note"`.
+
+**The schema is strict:** a key that is not listed here is an error, so a typo shows up at the check instead of
+being ignored. Limits: at most 30 s, shots of at most 10 s, 200 shots, 10 light leaks, 40 titles, 200 sound cues,
+20 blur boxes per photo, and a crop that fits its photo.
 
 ## 10. Checks (all $0, run them before every render)
 

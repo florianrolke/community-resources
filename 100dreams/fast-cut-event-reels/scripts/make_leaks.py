@@ -60,7 +60,8 @@ def leak(kind):
 
 def write(path, frames, ffmpeg):
     cmd = [ffmpeg, "-v", "error", "-nostdin", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30",
-           "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
+           *common.FFMPEG_PIPE_IN, "-i", "-",
+           "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
            "-movflags", "+faststart", "-n", str(path)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for f in frames:

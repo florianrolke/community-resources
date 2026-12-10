@@ -160,22 +160,37 @@ warning until you blur it, use a far shot, or get a yes and write `yes`.
 
 ## Running someone else's cut
 
-A cut JSON from someone else can name files. Before you run it, read it. The scripts check it before anything is read:
+A cut JSON from someone else can name files and folders. Before you run it, read it. The scripts check it before
+anything is read, and stop with a message that names the problem:
 
-- **Folders** (`media_dir`, `overlay_dir`, the sound folders) must be folders on your computer, written as a full path
-  or relative to the cut file. Network paths (`\\server\share`, `//server/share`) and addresses (`http://...`) are
-  refused.
-- **File names** must stay inside their folder: no `..`, no drive letters, no `:`, no leading slash; after following
-  links the file must still be inside the folder. Media must be a video or picture file, sounds a sound file.
-- **Numbers** must be real numbers in a sane range, so nothing but a number reaches an ffmpeg filter. Title text is
-  drawn as pixels; nothing from a cut is written into HTML or passed to a shell.
-- **ffmpeg** is found from `FFMPEG` or your PATH (absolute PATH entries only, never the current folder) and started
-  without a shell.
-- **Outputs** go into `renders/<name>/` (or your `--out` folder), with a name of letters, digits, spaces and
-  `. _ - ( )`. Nothing is overwritten.
+- **Folders** (`media_dir`, `overlay_dir`, the sound and music folders) must lie under the cut file's own folder, or be
+  the kit's `sounds/`, `overlays/` or `fonts/` folder. A full path somewhere else, or a `..` path that leaves the cut's
+  folder, is refused. For your own cuts that keep media elsewhere, add `--allow-absolute` to `check`, `frames`,
+  `render` or `batch`; never use it on a cut you did not write.
+- **Network paths are always refused**, with or without `--allow-absolute`, in every spelling (`\server\share`,
+  `//server/share`, `\/server/share`, `/\server/share`, `\?\UNC\server\share`), and so are addresses (`smb://`,
+  `http://`) and any `:` other than a drive letter. This is checked on the text, before any file is touched. Links and
+  junctions are followed one by one without opening anything, and a link to another computer is refused.
+- **File names** must stay inside their folder: no `..`, no drive letters, no `:`, no leading slash, no Windows device
+  name (`CON`, `NUL`, `COM1` ...); after following links the file must still be inside the folder. Media must be a
+  video or picture file, sounds a sound file.
+- **The schema is strict.** An unknown key anywhere in the cut is an error. Every number must be a real number in a
+  sane range, so nothing but a number reaches an ffmpeg filter. Title text is drawn as pixels; nothing from a cut is
+  written into HTML or passed to a shell.
+- **Sizes are capped:** a reel of at most 30 s, shots of at most 10 s, at most 200 shots, 10 light leaks, 40 titles,
+  200 sound cues and 20 blur boxes per photo, crops of at most 20000 pixels that fit their photo, photos of at most
+  120 million pixels, cut files of at most 2 MB.
+- **ffmpeg** is found from `FFMPEG` or your PATH (absolute PATH entries only, never the current folder), started
+  without a shell, and reads media as local files with media demuxers only (`-protocol_whitelist file` and a
+  `-format_whitelist`), so a "video" that is really a playlist or a concat list cannot pull in other files or
+  addresses.
+- **Consent and do-not-use lists** are read with limits (cells of 200 characters, 5000 rows); a list that cannot be
+  read is an error.
+- **Outputs** go into `renders/<name>/` (or your `--out` folder, which follows the same network and device-name rules),
+  with a name of letters, digits, spaces and `. _ - ( )` that is not a Windows device name. Nothing is overwritten.
 - No script opens a network connection.
 
-What the kit does not check: the media files themselves (ffmpeg and Pillow open them), and anything outside these
+What the kit does not check: the media files themselves (ffmpeg and Pillow decode them), and anything outside these
 scripts.
 
 ## Costs
