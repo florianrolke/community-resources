@@ -66,6 +66,7 @@ in your own `.env`. No resource ships with credentials.
 | Folder | What it does |
 |---|---|
 | [100dreams/punchline-reels](100dreams/punchline-reels/) | Funny 30-second vertical reels made from still pictures, no camera and no actors: a three-line skit, the usual objections answered with facts, and a payoff. The method as a skill, the scripts, a template and two worked examples. |
+| [100dreams/fast-cut-event-reels](100dreams/fast-cut-event-reels/) | An 18-second vertical reel from the phone footage of one event or trip day, cut on a steady beat with short titles, a swoosh on every cut and a loop ending. The method behind a Dubai Future Week reel as a skill, the scripts, two templates and a demo that renders for $0. |
 
 Every folder was its own repository until 2026-09-28; those repositories are archived and point here. New resources
 and fixes land in this repository.

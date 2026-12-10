@@ -1,0 +1,634 @@
+{
+ "template": true,
+ "fps": 30,
+ "duration": 16.0,
+ "accent": [
+  255,
+  150,
+  60
+ ],
+ "media_dir": "media",
+ "overlay_dir": "../overlays",
+ "story": {
+  "type": "PEOPLE",
+  "anchor": "<the gathering> at <place> on <day>: who was there",
+  "payoff": "the last shot is the clip from the first second again, so the reel loops",
+  "note": "PEOPLE grid: 16 s, 25 shots on the 0.5 s beat, 7 titles, 6 photos. Keep every t and d; change file, in, crop, the titles and the annotations. Start your own copy with: python -X utf8 scripts/reel.py new reels/<name> --grid people"
+ },
+ "shots": [
+  {
+   "t": 0.0,
+   "d": 0.13333333333333333,
+   "file": "clip01.mp4",
+   "in": 1.4,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.13333333333333333,
+   "d": 0.13333333333333333,
+   "file": "clip02.mp4",
+   "in": 2.0,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.26666666666666666,
+   "d": 0.1,
+   "file": "clip03.mp4",
+   "in": 3.8,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.36666666666666664,
+   "d": 0.13333333333333333,
+   "file": "clip01.mp4",
+   "in": 4.5,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.5,
+   "d": 0.13333333333333333,
+   "file": "clip04.mp4",
+   "in": 3.0,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.6333333333333333,
+   "d": 0.1,
+   "file": "clip05.mp4",
+   "in": 1.0,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.7333333333333333,
+   "d": 0.13333333333333333,
+   "file": "clip01.mp4",
+   "in": 6.5,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 0.8666666666666667,
+   "d": 0.13333333333333333,
+   "file": "clip01.mp4",
+   "in": 0.3,
+   "punch": 0.2,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 1.0,
+   "d": 1.0,
+   "file": "clip01.mp4",
+   "in": 4.2,
+   "trans": "zoom",
+   "flash": 0.5,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 2.0,
+   "d": 1.0,
+   "file": "photo01.jpg",
+   "photo": true,
+   "crop": [
+    378,
+    0,
+    2268,
+    4032
+   ],
+   "kb": "in",
+   "whip": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 3.0,
+   "d": 0.5,
+   "file": "photo02.jpg",
+   "photo": true,
+   "crop": [
+    378,
+    0,
+    2268,
+    4032
+   ],
+   "kb": "out",
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 3.5,
+   "d": 0.5,
+   "file": "clip01.mp4",
+   "in": 2.4,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 4.0,
+   "d": 0.5,
+   "file": "photo03.jpg",
+   "photo": true,
+   "crop": [
+    378,
+    0,
+    2268,
+    4032
+   ],
+   "kb": "in",
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 4.5,
+   "d": 0.5,
+   "file": "photo04.jpg",
+   "photo": true,
+   "crop": [
+    378,
+    0,
+    2268,
+    4032
+   ],
+   "kb": "out",
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 5.0,
+   "d": 1.0,
+   "tri": [
+    {
+     "file": "clip01.mp4",
+     "in": 5.8,
+     "cy": 0.5
+    },
+    {
+     "file": "clip02.mp4",
+     "in": 1.5,
+     "cy": 0.5
+    },
+    {
+     "file": "clip03.mp4",
+     "in": 3.5,
+     "cy": 0.5
+    }
+   ],
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 6.0,
+   "d": 1.5,
+   "file": "clip02.mp4",
+   "in": 0.8,
+   "whip": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 7.5,
+   "d": 0.5,
+   "file": "clip02.mp4",
+   "in": 3.6,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 8.0,
+   "d": 1.5,
+   "file": "clip03.mp4",
+   "in": 2.8,
+   "trans": "zoom",
+   "flash": 0.5,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 9.5,
+   "d": 0.5,
+   "file": "clip04.mp4",
+   "in": 2.6,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 10.0,
+   "d": 0.5,
+   "file": "clip06.mp4",
+   "in": 7.5,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 10.5,
+   "d": 0.5,
+   "file": "clip05.mp4",
+   "in": 0.8,
+   "rgb": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 11.0,
+   "d": 1.5,
+   "file": "clip07.mp4",
+   "in": 13.0,
+   "speed": 1.5,
+   "whip": true,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 12.5,
+   "d": 1.0,
+   "file": "photo05.jpg",
+   "photo": true,
+   "crop": [
+    378,
+    0,
+    2268,
+    4032
+   ],
+   "kb": "out",
+   "flash": 0.4,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 13.5,
+   "d": 0.5,
+   "file": "photo06.jpg",
+   "photo": true,
+   "crop": [
+    378,
+    0,
+    2268,
+    4032
+   ],
+   "kb": "in",
+   "trans": "push_left",
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  },
+  {
+   "t": 14.0,
+   "d": 2.0,
+   "file": "clip01.mp4",
+   "in": 0.0,
+   "trans": "zoom",
+   "flash": 0.5,
+   "when": "YYYY-MM-DD",
+   "where": "PLACE",
+   "who": "others",
+   "shows": "what this shot shows"
+  }
+ ],
+ "leaks": [
+  {
+   "t": 0.9,
+   "file": "leak-orange-a.mp4"
+  },
+  {
+   "t": 7.9,
+   "file": "leak-orange-b.mp4"
+  },
+  {
+   "t": 13.9,
+   "file": "leak-orange-c.mp4"
+  }
+ ],
+ "audio": {
+  "dir": "../sounds",
+  "music": {
+   "dir": "music",
+   "file": "your-music.wav",
+   "in": 0.0,
+   "gain_db": 0
+  },
+  "sfx": [
+   {
+    "file": "low-hit.wav",
+    "t": 0.0,
+    "gain_db": -4,
+    "why": "under the title slam on frame 1"
+   },
+   {
+    "file": "riser-hit.wav",
+    "t": 0.0,
+    "in": 1.0,
+    "gain_db": -7,
+    "why": "rises through the hook; its soft low hit lands on the first hold at 1.0 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.0733,
+    "gain_db": -11,
+    "why": "flash cut at 0.133 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.2067,
+    "gain_db": -11,
+    "why": "flash cut at 0.267 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.3067,
+    "gain_db": -11,
+    "why": "flash cut at 0.367 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.44,
+    "gain_db": -11,
+    "why": "flash cut at 0.500 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.5733,
+    "gain_db": -11,
+    "why": "flash cut at 0.633 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.6733,
+    "gain_db": -11,
+    "why": "flash cut at 0.733 s"
+   },
+   {
+    "file": "flick.wav",
+    "t": 0.8067,
+    "gain_db": -11,
+    "why": "flash cut at 0.867 s"
+   },
+   {
+    "file": "swoosh-1.wav",
+    "t": 0.8,
+    "gain_db": -3,
+    "why": "cut at 1 s (zoom)"
+   },
+   {
+    "file": "swoosh-2.wav",
+    "t": 1.8,
+    "gain_db": -3,
+    "why": "cut at 2 s (whip)"
+   },
+   {
+    "file": "swoosh-3.wav",
+    "t": 2.8,
+    "gain_db": -8,
+    "why": "cut at 3 s"
+   },
+   {
+    "file": "swoosh-1.wav",
+    "t": 3.3,
+    "gain_db": -8,
+    "why": "cut at 3.5 s"
+   },
+   {
+    "file": "swoosh-2.wav",
+    "t": 3.8,
+    "gain_db": -8,
+    "why": "cut at 4 s"
+   },
+   {
+    "file": "swoosh-3.wav",
+    "t": 4.3,
+    "gain_db": -8,
+    "why": "cut at 4.5 s"
+   },
+   {
+    "file": "swoosh-1.wav",
+    "t": 4.8,
+    "gain_db": -3,
+    "why": "cut at 5 s (split screen)"
+   },
+   {
+    "file": "swoosh-2.wav",
+    "t": 5.8,
+    "gain_db": -3,
+    "why": "cut at 6 s (whip)"
+   },
+   {
+    "file": "swoosh-3.wav",
+    "t": 7.3,
+    "gain_db": -8,
+    "why": "cut at 7.5 s"
+   },
+   {
+    "file": "swoosh-1.wav",
+    "t": 7.8,
+    "gain_db": -3,
+    "why": "cut at 8 s (zoom)"
+   },
+   {
+    "file": "swoosh-2.wav",
+    "t": 9.3,
+    "gain_db": -8,
+    "why": "cut at 9.5 s"
+   },
+   {
+    "file": "swoosh-3.wav",
+    "t": 9.8,
+    "gain_db": -8,
+    "why": "cut at 10 s"
+   },
+   {
+    "file": "swoosh-1.wav",
+    "t": 10.3,
+    "gain_db": -8,
+    "why": "cut at 10.5 s"
+   },
+   {
+    "file": "swoosh-2.wav",
+    "t": 10.8,
+    "gain_db": -3,
+    "why": "cut at 11 s (whip)"
+   },
+   {
+    "file": "swoosh-3.wav",
+    "t": 12.3,
+    "gain_db": -3,
+    "why": "cut at 12.5 s (photo)"
+   },
+   {
+    "file": "swoosh-1.wav",
+    "t": 13.3,
+    "gain_db": -3,
+    "why": "cut at 13.5 s (push_left)"
+   },
+   {
+    "file": "swoosh-2.wav",
+    "t": 13.8,
+    "gain_db": -3,
+    "why": "cut at 14 s (zoom)"
+   },
+   {
+    "file": "swell.wav",
+    "t": 3.7,
+    "d": 6.5,
+    "gain_db": -12,
+    "fade_in": 1.0,
+    "fade_out": 1.2,
+    "why": "swells into the split screen at 5 s"
+   },
+   {
+    "file": "riser-hit.wav",
+    "t": 12.0,
+    "gain_db": -6,
+    "why": "its soft low hit lands on the last cut at 14 s"
+   }
+  ]
+ },
+ "texts": [
+  {
+   "t": 0.0,
+   "d": 1.0,
+   "kicker": "PLACE, MONTH YEAR",
+   "lines": [
+    "THE",
+    "PEOPLE"
+   ],
+   "size": 260,
+   "ksize": 60,
+   "slam": 1.5,
+   "fast": true,
+   "hold_end": true,
+   "proof": 0
+  },
+  {
+   "t": 1.0,
+   "d": 2.0,
+   "kicker": "LABEL",
+   "lines": [
+    "WHO WAS THERE"
+   ],
+   "cy": 1125,
+   "fast": true,
+   "proof": 8
+  },
+  {
+   "t": 3.0,
+   "d": 2.0,
+   "lines": [
+    "WHAT THEY",
+    "DID FIRST"
+   ],
+   "proof": 10
+  },
+  {
+   "t": 6.0,
+   "d": 1.5,
+   "lines": [
+    "A SMALL",
+    "MOMENT"
+   ],
+   "proof": 15
+  },
+  {
+   "t": 8.0,
+   "d": 1.5,
+   "lines": [
+    "SOMETHING",
+    "OUTSIDE"
+   ],
+   "proof": 17
+  },
+  {
+   "t": 11.0,
+   "d": 1.5,
+   "lines": [
+    "THE VIEW"
+   ],
+   "proof": 21
+  },
+  {
+   "t": 14.0,
+   "d": 2.0,
+   "kicker": "MONTH YEAR",
+   "lines": [
+    "CITY"
+   ],
+   "size": 170,
+   "hold_end": true,
+   "proof": 24
+  }
+ ]
+}

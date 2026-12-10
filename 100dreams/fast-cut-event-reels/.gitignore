@@ -1,0 +1,29 @@
+# settings
+.env
+.env.*
+!.env.example
+
+# made by the scripts (rebuild them with make_sounds.py, make_leaks.py, make_demo.py)
+sounds/
+overlays/
+examples/demo/media/
+examples/demo/music/
+renders/
+
+# your own reels, footage and music
+reels/
+media/
+music/
+*.wav
+*.mp4
+*.mov
+*.MOV
+!examples/demo/demo-example.mp4
+
+# fonts are downloaded by you (Open Font License), not shipped
+fonts/*.ttf
+fonts/*.otf
+
+# Python
+__pycache__/
+*.log
