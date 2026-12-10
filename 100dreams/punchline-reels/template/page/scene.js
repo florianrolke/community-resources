@@ -9,6 +9,30 @@
 // Every frame is drawn from t alone, so renders are exact and seekable. Do not put times in here: change reel.json.
 (function () {
   const S = STUDIO, EV = window.EV, $ = (id) => document.getElementById(id);
+
+  // ---------- safety: events.js comes from reel.json, which may have come from someone else. Every value that reaches
+  // markup or a style is a number, an escaped string, a checked picture name or a checked color.
+  const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+  const COLOR = /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*[0-9.%]+\s*(,\s*[0-9.%]+\s*){2,3}\)|var\(--[a-z][a-z0-9-]{0,30}\))$/;
+  const col = (v) => (v != null && COLOR.test(String(v).trim()) ? String(v).trim() : '');
+  const PIC = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.jpg$/;
+  const NUMK = new Set(['top', 'size', 'left', 'w', 'h', 'x', 'ls', 'rise', 'n', 'whip', 'timecode_start', 'ring_index',
+    't', 't0', 'at', 'strike', 'on', 'light', 'pulse', 'ring_at', 'dur', 'freeze', 'end', 'plate_at', 'underline_at',
+    'a', 'b', 'D', 'end_hold', 'cam', 'to', 'rect', 'tilt', 'screen', 'wipes', 'gold']);
+  (function clean(x) {
+    if (Array.isArray(x)) { x.forEach(clean); return; }
+    if (!x || typeof x !== 'object') return;
+    Object.keys(x).forEach((k) => {
+      const v = x[k];
+      if (v == null) return;                     // null means "none" (no freeze, no ring): keep it
+      if (k === 'still') x[k] = PIC.test(String(v)) ? String(v) : '';
+      else if (k === 'color') x[k] = col(v);
+      else if (NUMK.has(k) && k !== 'gold' && !(k === 'end' && typeof v === 'object')) {
+        x[k] = Array.isArray(v) ? v.map((e) => (Array.isArray(e) ? e.map((y) => num(y, 0)) : num(e, 0))) : (typeof v === 'object' && v ? v : num(v, 0));
+      } else if (k === 'gold' && Array.isArray(v)) x[k] = v.map((g) => [num(g[0], 0), num(g[1], 0)]);
+      else clean(v);
+    });
+  })(EV);
   const F = 1 / 30, mix = S.mix, V = [1152, 2048];
   const E = (t, a, d, e) => S.seg(t, a, d, e || 'expo.out');
   const dE = (t, a, d, e) => E(t, a, d, e) - E(t - F, a, d, e);
@@ -16,14 +40,14 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const f1 = (n) => (+n).toFixed(1);
   const hsh = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const ROOT = $('root');
   const el = (tag, cls, parent, html) => {
     const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html;
     (parent || ROOT).appendChild(n); return n;
   };
   const CK = '<svg viewBox="0 0 32 28"><path d="M3 15 L12 24 L29 4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  Object.entries(EV.colors || {}).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v));
+  Object.entries(EV.colors || {}).forEach(([k, v]) => { if (/^[a-z][a-z0-9-]{0,30}$/.test(k) && col(v) && !/^var/.test(col(v))) document.documentElement.style.setProperty('--' + k, col(v)); });
 
   // ---------- directional motion blur
   const NS = 'http://www.w3.org/2000/svg';
@@ -107,8 +131,8 @@
   // ---------- a row of big words: {words, at, top, size, font, color, gold: [[index, time]], rise}
   function makeRow(parent, row) {
     const d = el('div', 'hl' + (row.font === 'inter' ? ' inter' : ''), parent);
-    d.style.top = row.top + 'px'; d.style.fontSize = row.size + 'px';
-    if (row.color) d.style.color = row.color;
+    d.style.top = num(row.top, 300) + 'px'; d.style.fontSize = num(row.size, 104) + 'px';
+    if (col(row.color)) d.style.color = col(row.color);
     const gold = new Map((row.gold || []).map((g) => [g[0], g[1]]));
     row.words.forEach((w, i) => {
       if (i) d.appendChild(document.createTextNode(' '));
@@ -124,9 +148,9 @@
   }
   function makeSmall(parent, s) {
     const d = el('div', 'sub', parent, s.pill ? `<span class="pill">${esc(s.text)}</span>` : (s.addr ? `<span class="addr">${esc(s.text)}</span>` : esc(s.text)));
-    d.style.top = s.top + 'px'; d.style.fontSize = s.size + 'px';
-    d.style.color = s.color || (s.pill || s.addr ? '' : 'var(--muted)');
-    if (s.ls != null) d.style.letterSpacing = s.ls + 'px';
+    d.style.top = num(s.top, 700) + 'px'; d.style.fontSize = num(s.size, 38) + 'px';
+    d.style.color = col(s.color) || (s.pill || s.addr ? '' : 'var(--muted)');
+    if (s.ls != null) d.style.letterSpacing = num(s.ls, 0) + 'px';
     return { d, s };
   }
   function makePanel(parent, still) {
@@ -136,7 +160,7 @@
   }
   function makePola(parent, p) {
     const d = el('div', 'pola', parent, `<i><div class="wr"><img src="assets/${esc(p.still)}" alt=""></div></i><b>${esc(p.label || '')}</b>`);
-    d.style.width = p.w + 'px'; d.style.height = p.h + 'px';
+    d.style.width = num(p.w, 400) + 'px'; d.style.height = num(p.h, 470) + 'px';
     return d;
   }
 
@@ -190,10 +214,10 @@
     });
     const tags = (cfg.tags || []).map((g) => {
       const d = el('div', 'tag', st, `<span class="ck">${CK}</span><b>${esc(g.text)}</b>${g.note ? `<s>${esc(g.note)}</s>` : ''}`);
-      d.style.top = g.top + 'px'; return { g, d };
+      d.style.top = num(g.top, 1292) + 'px'; return { g, d };
     });
     const caps = (cfg.captions || []).map((c) => {
-      const d = el('div', 'cc', st); d.style.top = c.top + 'px';
+      const d = el('div', 'cc', st); d.style.top = num(c.top, 1300) + 'px';
       const lines = c.rows.map((r, j) => {
         const rd = el('div', '', d);
         r.forEach((w, i) => { if (i) rd.appendChild(document.createTextNode(' ')); const sp = el('span', w.gold ? 'k' : '', rd); sp.textContent = w.text; });
@@ -249,7 +273,7 @@
     const sEnd = (i) => (i + 1 < X.length ? X[i + 1] + cfg.whip : cfg.end + 0.5);
     const scenes = cfg.scenes.map((sc, i) => {
       const host = el('div', 'scn', st);
-      const draw = (BUILD[sc.type] || BUILD.statement)(sc, host, i, sEnd);
+      const draw = (Object.prototype.hasOwnProperty.call(BUILD, sc.type) ? BUILD[sc.type] : BUILD.statement)(sc, host, i, sEnd);
       return { sc, host, draw };
     });
     const pcOf = (t) => chain(t, [0], X.slice(1).map((x, i) => [x, cfg.whip, 'power4.inOut', [i + 1]]))[0];
@@ -278,8 +302,8 @@
   const VISUAL = {
     photo,
     grid(host, v) {                          // a 10 x 10 grid of tiles that light up (for "100 winners" and the like)
-      const g = el('div', 'grid', host); g.style.left = (v.left == null ? 230 : v.left) + 'px'; g.style.top = (v.top == null ? 860 : v.top) + 'px';
-      const n = v.n || 10, tiles = [];
+      const g = el('div', 'grid', host); g.style.left = num(v.left, 230) + 'px'; g.style.top = num(v.top, 860) + 'px';
+      const n = Math.max(1, Math.min(20, Math.round(num(v.n, 10)))), tiles = [];
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
         const u = el('u', '', g); u.style.left = (c * 63) + 'px'; u.style.top = (r * 63) + 'px';
         tiles.push({ u, k: (r + c) / (2 * (n - 1)) + hsh(r * n + c) * 0.12 });
@@ -299,10 +323,11 @@
     phone(host, v, sEnd, i) {                // a photo of a phone with a blank screen; a simple profile is drawn on the screen
       const p = makePanel(host, v.still), wr = p.querySelector('.wr');
       const pr = el('div', 'prof', wr);
-      Object.assign(pr.style, { left: v.screen[0] + 'px', top: v.screen[1] + 'px', width: v.screen[2] + 'px', height: v.screen[3] + 'px' });
+      const sc4 = (v.screen || [0, 0, 0, 0]).map((y) => num(y, 0));
+      Object.assign(pr.style, { left: sc4[0] + 'px', top: sc4[1] + 'px', width: sc4[2] + 'px', height: sc4[3] + 'px' });
       el('div', 'av', pr); el('div', 'nm', pr, esc(v.handle || '@your.name'));
       (v.stats || []).forEach((s, k) => { const d = el('div', 'st', pr, `<b>${esc(s[0])}</b><s>${esc(s[1])}</s>`); d.style.left = (k * 170) + 'px'; });
-      const ring = el('div', 'ring', pr); ring.style.left = (37 + 170 * (v.ring_index == null ? 1 : v.ring_index)) + 'px';
+      const ring = el('div', 'ring', pr); ring.style.left = (37 + 170 * num(v.ring_index, 1)) + 'px';
       el('div', 'bt', pr);
       for (let k = 0; k < 9; k++) { const d = el('div', 'tl', pr); d.style.left = (10 + (k % 3) * 166) + 'px'; d.style.top = (690 + Math.floor(k / 3) * 166) + 'px'; }
       return (t) => {
@@ -315,7 +340,7 @@
     const d = makePola(host, p);
     return (t) => {
       drop(d, t, p.at, 1100, 8, -3, p.x);
-      d.style.top = p.top + 'px';
+      d.style.top = num(p.top, 820) + 'px';
       fit(d.querySelector('.wr'), V, p.w - 32, p.h - 78, camAB(t, p.cam, p.to || p.cam, p.at, sEnd(i)));
     };
   }
@@ -324,26 +349,26 @@
       const rows = (sc.rows || []).map((r) => makeRow(host, r));
       const smalls = (sc.small || []).map((s) => makeSmall(host, s));
       const pola = sc.polaroid ? polaroidDrop(host, sc.polaroid, sEnd, i) : null;
-      const vis = sc.visual ? VISUAL[sc.visual.kind](host, sc.visual, sEnd, i) : null;
+      const vis = sc.visual && Object.prototype.hasOwnProperty.call(VISUAL, sc.visual.kind) ? VISUAL[sc.visual.kind](host, sc.visual, sEnd, i) : null;
       return (t) => { rows.forEach((r) => drawRow(r, t)); smalls.forEach(({ d, s }) => fadeUp(d, t, s.at, 24)); if (pola) pola(t); if (vis) vis(t); };
     },
     objection(sc, host, i, sEnd) {
-      const q = el('div', 'obj', host, `<b style="font-size:${sc.question.size}px">${esc(sc.question.text)}<i></i></b>`);
-      if (sc.question.top != null) q.style.top = sc.question.top + 'px';
+      const q = el('div', 'obj', host, `<b style="font-size:${num(sc.question.size, 170)}px">${esc(sc.question.text)}<i></i></b>`);
+      if (sc.question.top != null) q.style.top = num(sc.question.top, 200) + 'px';
       const draw = BUILD.statement(sc, host, i, sEnd);
       return (t) => { question(q, t, sc.question.at); strike(q, t, sc.question.strike); draw(t); };
     },
     list(sc, host, i, sEnd) {
       const title = sc.title ? makeRow(host, sc.title) : null;
       const head = sc.header ? el('div', 'lh', host, esc(sc.header.text)) : null;
-      if (head) head.style.top = (sc.header.top == null ? 432 : sc.header.top) + 'px';
+      if (head) head.style.top = num(sc.header.top, 432) + 'px';
       const items = sc.items.map((it) => {
         const d = el('div', 'it', host, `<span class="ck">${CK}</span><b>${esc(it.title)}</b>${it.sub ? `<s>${esc(it.sub)}</s>` : ''}`);
-        d.style.top = it.top + 'px'; return { d, it };
+        d.style.top = num(it.top, 494) + 'px'; return { d, it };
       });
-      const vis = sc.visual ? VISUAL[sc.visual.kind](host, sc.visual, sEnd, i) : null;
+      const vis = sc.visual && Object.prototype.hasOwnProperty.call(VISUAL, sc.visual.kind) ? VISUAL[sc.visual.kind](host, sc.visual, sEnd, i) : null;
       const pill = sc.pill ? el('div', 'pillF', host, `<div>${esc(sc.pill.text)}</div>`) : null;
-      if (pill) pill.style.top = sc.pill.top + 'px';
+      if (pill) pill.style.top = num(sc.pill.top, 1450) + 'px';
       return (t) => {
         if (title) drawRow(title, t);
         if (head) fadeUp(head, t, sc.header.at, 20);
@@ -362,7 +387,7 @@
       };
     },
     steps(sc, host, i, sEnd) {                 // numbered steps in one fixed layout: dots, title, sub line, picture
-      const intro = sc.intro ? { q: sc.intro.question ? el('div', 'obj', host, `<b style="font-size:${sc.intro.question.size}px">${esc(sc.intro.question.text)}<i></i></b>`) : null,
+      const intro = sc.intro ? { q: sc.intro.question ? el('div', 'obj', host, `<b style="font-size:${num(sc.intro.question.size, 170)}px">${esc(sc.intro.question.text)}<i></i></b>`) : null,
         rows: (sc.intro.rows || []).map((r) => makeRow(host, r)) } : null;
       const dots = sc.steps.map((s, k) => el('div', 'dot', host, String(k + 1)));
       const steps = sc.steps.map((s, k) => {
@@ -416,7 +441,7 @@
     let bandEl = null;
     if (cfg.band) { bandEl = el('div', '', st, `<div class="wr"><img src="assets/${esc(cfg.band.still)}" alt=""></div><i></i>`); bandEl.id = 'band'; }
     const plate = el('div', '', st); plate.id = 'plate';
-    const pl = el('div', '', plate); pl.style.fontSize = (cfg.title.size || 168) + 'px';
+    const pl = el('div', '', plate); pl.style.fontSize = num(cfg.title.size, 168) + 'px';
     cfg.title.words.forEach((w, i) => { if (i) pl.appendChild(document.createTextNode(' ')); el('span', '', pl).textContent = w; });
     const plU = el('div', '', plate); plU.id = 'plU';
     const lines = (cfg.lines || []).map((s) => makeSmall(st, s));

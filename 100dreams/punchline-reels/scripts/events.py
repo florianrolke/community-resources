@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, Anchors, cli, load_json, write_json  # noqa: E402
+from common import Reel, Anchors, cli, load_json, safe_id, write_json  # noqa: E402
 
 WD = 0.42   # length of a gold wipe in the page (scene.js)
 
@@ -41,7 +41,7 @@ def small(A, s, rel):
 
 
 def still(name):
-    return f"{name}.jpg"
+    return f"{safe_id(name, 'still')}.jpg"
 
 
 def phone_world(A, cfg, t0, wipe_out, freeze=None):

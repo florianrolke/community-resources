@@ -316,7 +316,15 @@ These add proof but carry rules. The kit does not include any of it.
   Never make up a screen of someone else's product.
 - **Never** a generated likeness of a real person, and no third-party logos.
 
-## 10. Files
+## 10. Safety with shared reels
+
+A reel folder from someone else is treated as untrusted: ids that become file names are checked, prompts and pictures
+must be text and image files inside the kit or the reel, the page gets only escaped text, numbers and checked colors,
+HyperFrames runs from your PATH without a shell and not at all next to a planted `package.json` or program file, only
+the kit's own `.env` is read, and keys go to https:// addresses only, with no redirects. README.md, "Running someone
+else's reel", lists it in full.
+
+## 11. Files
 
 | File | Job |
 |---|---|

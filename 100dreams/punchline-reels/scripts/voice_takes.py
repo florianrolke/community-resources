@@ -28,7 +28,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, cli, env  # noqa: E402
+from common import OPENER, Reel, check_base, cli, env, safe_id  # noqa: E402
 
 NET_ERRORS = (urllib.error.URLError, http.client.HTTPException, OSError)   # incl. timeouts, resets, IncompleteRead
 
@@ -57,13 +57,15 @@ def tts(url, key, model, text, voice, tries=3):
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"Authorization": auth + key, "Content-Type": "application/json", "model": model})
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with OPENER.open(req, timeout=120) as r:          # no redirects: the key goes to this address only
                 raw = fix_wav(r.read())
             with wave.open(io.BytesIO(raw)) as w:
                 if w.getnframes() == 0:
                     raise http.client.HTTPException("empty audio")
             return raw
         except urllib.error.HTTPError as e:
+            if 300 <= e.code < 400:
+                raise SystemExit(f"Fish Audio answered with a redirect ({e.code}); refused, so the key is not sent anywhere else")
             if e.code in (401, 402, 403):
                 raise SystemExit(f"Fish Audio refused the request ({e.code}): check FISH_AUDIO_API_KEY, the voice id and your plan")
             last = e
@@ -82,11 +84,11 @@ def main():
     args, opt = cli(__doc__, valued=("--takes", "--lines"), flags=("--dry-run",))
     R = Reel(args[0])
     reel = R.data()
-    takes = [t for t in str(opt.get("--takes", "a,b,c")).split(",") if t]
+    takes = [safe_id(t, "take") for t in str(opt.get("--takes", "a,b,c")).split(",") if t]
     only = set(str(opt["--lines"]).split(",")) if "--lines" in opt else None
     dry = bool(opt.get("--dry-run"))
     model = env("FISH_MODEL", "s2.1-pro-free")
-    url = env("FISH_API_BASE", "https://api.fish.audio").rstrip("/") + "/v1/tts"
+    url = check_base(env("FISH_API_BASE", "https://api.fish.audio"), "FISH_API_BASE").rstrip("/") + "/v1/tts"
     key = None if dry else env("FISH_AUDIO_API_KEY", required=True)
     lines = [l for l in reel["lines"] if not only or str(l["n"]) in only]
     if only and len(lines) != len(only):

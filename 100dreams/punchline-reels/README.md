@@ -40,8 +40,10 @@ The pictures go in `stills/`, the voice files in `voice/`. You do not need to to
   (`faster-whisper` is optional: it ranks voice takes and measures word times; its first run downloads a model)
 - `ffmpeg` and `ffprobe` on your PATH (or set `FFMPEG` and `FFPROBE` in `.env`)
 - For your own reel, keys only if you use these services: a Fish Audio API key for the voices, and a key for any image
-  service that speaks the OpenAI images API. Copy `.env.example` to `.env` and fill in what you use. No key ships with
-  this folder, and `.gitignore` keeps `.env` out of git.
+  service that speaks the OpenAI images API (its address must be https://, or http://localhost or
+  http://127.0.0.1 for a server on your own computer). Copy `.env.example` to `.env` in the kit folder and fill in
+  what you use; the scripts read only that `.env`. No key ships with this folder, and `.gitignore` keeps `.env` out of
+  git.
 
 On Windows, run the commands below in PowerShell or Git Bash. Always start Python with `python -X utf8`, and keep the
 kit in a short folder near the top of a drive: Windows limits paths to 260 characters, and a render
@@ -113,6 +115,30 @@ Read SKILL.md and examples/and-the-rent/SCRIPT.md. Make a new Punchline Reel abo
 and <who objects>. Here is my source: <link or file>. Show me the script and the fact gate first, before any
 picture or voice is made.
 ```
+
+## Running someone else's reel
+
+A reel folder is plain data (`reel.json`, prompts, pictures, voice files), and you may get one from someone else. The
+scripts treat it as untrusted and stop, with a message, instead of doing any of this:
+
+- **Writing outside the reel.** Every id that becomes part of a file name (still ids, line numbers, take names) may
+  hold only letters, digits, `_` and `-`. An id like `../../x` stops the script.
+- **Sending your files away.** A prompt must be a `.txt` file and a picture a `.png`, `.jpg`, `.jpeg` or `.webp` file,
+  inside the kit folder or the reel folder, so a `reel.json` cannot make `generate_stills.py` upload your `.env` or any
+  other file.
+- **Running code in the page.** The title is escaped, every number is forced to a number, every color must be `#hex`,
+  `rgb()` or `rgba()`, and every picture name is checked, so `reel.json` cannot put a script or an outside web address
+  into the page.
+- **Running a program it brought along.** `render.py` starts HyperFrames without a shell, from your PATH only, with
+  fixed arguments, and refuses to render while the reel or page folder holds a `package.json`, `node_modules`, `.npmrc`
+  or a program file (`.cmd`, `.bat`, `.exe`, `.ps1`, `.sh` ...). Your render name may hold letters, digits, spaces and
+  `. _ - ( )` only.
+- **Changing your settings.** Only the kit folder's own `.env` is read; a `.env` inside a reel folder is ignored.
+- **Leaking your keys.** Service addresses must be https:// (or your own computer), a redirect is refused so a key is
+  sent to that one address only, and a picture address returned by the image service must be https://.
+
+The page loads one animation library (GSAP 3.14.2, pinned with an integrity hash) and two web fonts from public
+addresses while it renders. Still look at what you were given before you run it.
 
 ## Costs
 

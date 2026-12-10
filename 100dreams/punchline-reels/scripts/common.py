@@ -23,8 +23,10 @@ Time anchors used in reel.json (offsets need a decimal point):
 import json
 import os
 import re
-import shutil
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 KIT_ROOT = Path(__file__).resolve().parent.parent
@@ -67,6 +69,83 @@ def newest(path):
         k += 1
 
 
+# ---------------------------------------------------------------- safety: reel folders may come from someone else
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+HEX_RE = re.compile(r"^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+RGB_RE = re.compile(r"^rgba?\(\s*\d{1,3}(?:\.\d+)?%?\s*(?:,\s*\d{1,3}(?:\.\d+)?%?\s*){2}(?:,\s*(?:0|1|0?\.\d+)\s*)?\)$")
+VAR_RE = re.compile(r"^var\(--[a-z][a-z0-9-]{0,30}\)$")
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def safe_id(value, what="id"):
+    """An id that becomes part of a file name: a letter or digit first, then letters, digits, _ or -, at most 64."""
+    v = str(value)
+    if not ID_RE.match(v):
+        raise SystemExit(f"bad id for {what}: {v!r} (use letters, digits, _ and -, starting with a letter or digit, "
+                         "at most 64 characters)")
+    return v
+
+
+def css_color(value, what="color", allow_var=True):
+    v = str(value).strip()
+    if HEX_RE.match(v) or RGB_RE.match(v) or (allow_var and VAR_RE.match(v)):
+        return v
+    raise SystemExit(f"bad {what}: {v!r} (use #hex, rgb(...) or rgba(...) with plain numbers"
+                     + (", or var(--name)" if allow_var else "") + ")")
+
+
+def inside(path, roots, exts, what):
+    """A file named in reel.json that the scripts will read: it must have one of `exts` and lie inside one of `roots`
+    (the kit folder or the reel folder), so a shared reel cannot point at your keys or other private files."""
+    p = Path(os.path.realpath(path))
+    if p.suffix.lower() not in exts:
+        raise SystemExit(f"bad {what}: {path} (allowed: {', '.join(exts)})")
+    for r in roots:
+        try:
+            p.relative_to(os.path.realpath(r))
+            return p
+        except ValueError:
+            continue
+    raise SystemExit(f"bad {what}: {path} is outside the kit folder")
+
+
+def check_reel(d):
+    """Stop on anything in reel.json that could write outside the reel, run in the page or reach the network."""
+    if not isinstance(d, dict):
+        raise SystemExit("reel.json must hold one JSON object")
+    if len(str(d.get("title", ""))) > 200:
+        raise SystemExit("bad title: longer than 200 characters")
+    for k, v in (d.get("colors") or {}).items():
+        if not re.match(r"^[a-z][a-z0-9-]{0,30}$", str(k)):
+            raise SystemExit(f"bad color name: {k!r}")
+        css_color(v, f"color {k}", allow_var=False)
+    for l in d.get("lines", []):
+        safe_id(l.get("n"), "line n")
+    if d.get("words") is not None and not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\.json$", str(d["words"])):
+        raise SystemExit(f"bad words file name: {d['words']!r}")
+    for s in d.get("stills", []):
+        safe_id(s.get("id"), "still id")
+        for r in s.get("refs", []):
+            safe_id(r, "still reference")
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k == "still":
+                    safe_id(v, "still")
+                elif k == "color" and v is not None:
+                    css_color(v)
+                elif k in ("top", "size", "left", "w", "h", "x", "n", "ls", "rise", "dur", "whip", "timecode_start") \
+                        and (isinstance(v, bool) or not isinstance(v, (int, float))):
+                    raise SystemExit(f"bad value for {k}: {v!r} (must be a number)")
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk({k: v for k, v in d.items() if k not in ("lines", "stills", "voices", "pauses", "colors")})
+    return d
+
+
 class Reel:
     def __init__(self, folder):
         self.root = Path(folder).resolve()
@@ -83,11 +162,12 @@ class Reel:
         self.timing_path = self.root / "timing.json"
         self.words_built = self.root / "words.json"
         # words.py rebuilds words.json; "words": "my-fixed-words.json" in reel.json makes events.py read another file
-        self.words_path = self.root / (load_json(self.path).get("words") or "words.json")
+        self.words_path = self.root / (self.data().get("words") or "words.json")
         self.events_path = self.root / "events.json"
+        self.roots = (KIT_ROOT, self.root)
 
     def data(self):
-        return load_json(self.path)
+        return check_reel(load_json(self.path))
 
     def lines(self):
         return {str(l["n"]): l for l in self.data()["lines"]}
@@ -100,17 +180,26 @@ class Reel:
     def still_file(self, sid, use=None):
         """The picture for a still id: "use" in reel.json when set, else the newest of stills/<id>.png, <id>-v2.png ...
         (any of png, jpg, jpeg, webp). None when there is none."""
+        safe_id(sid, "still id")
         if use:
-            return self.stills / use if (self.stills / use).exists() else None
+            p = inside(self.stills / use, self.roots, IMAGE_EXT, f"\"use\" of still {sid}")
+            return p if p.exists() else None
         found = [newest(self.stills / f"{sid}.{e}") for e in ("png", "jpg", "jpeg", "webp")]
         found = [p for p in found if p]
-        return max(found, key=lambda p: (p.stem.rsplit("-v", 1)[-1].isdigit() and int(p.stem.rsplit("-v", 1)[-1]) or 1)) if found else None
+        if not found:
+            return None
+        best = max(found, key=lambda p: (p.stem.rsplit("-v", 1)[-1].isdigit() and int(p.stem.rsplit("-v", 1)[-1]) or 1))
+        return inside(best, self.roots, IMAGE_EXT, f"picture of still {sid}")     # also catches a link to elsewhere
 
     def voice_file(self, line):
         """The voice file of a line: its "file" in reel.json, else the newest of voice/<n>.wav, voice/<n>-v2.wav ..."""
         if line.get("file"):
-            return self.root / line["file"]
-        return newest(self.voice / f"{line['n']}.wav")
+            return inside(self.root / line["file"], self.roots, (".wav",), f"\"file\" of line {line['n']}")
+        p = newest(self.voice / f"{safe_id(line['n'], 'line n')}.wav")
+        return inside(p, self.roots, (".wav",), f"voice file of line {line['n']}") if p else None
+
+    def prompt_file(self, still):
+        return inside(self.root / still["prompt"], self.roots, (".txt",), f"\"prompt\" of still {still['id']}")
 
 
 # ---------------------------------------------------------------- the command line
@@ -159,8 +248,9 @@ def cli(doc, valued=(), flags=(), npos=(1, 1)):
 
 # ---------------------------------------------------------------- keys and tools
 def load_env():
-    """Read KEY=VALUE lines from a .env in the current folder or the kit folder (never printed)."""
-    for p in (Path.cwd() / ".env", KIT_ROOT / ".env"):
+    """Read KEY=VALUE lines from the kit folder's own .env (never printed). Only that one: a .env in a downloaded reel
+    folder or in the folder you run from is ignored, so it cannot change keys, tools or service addresses."""
+    for p in (KIT_ROOT / ".env",):
         if p.exists():
             for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
                 line = line.strip()
@@ -178,12 +268,60 @@ def env(name, default=None, required=False):
     return v
 
 
+def which(name):
+    """Find a program on the PATH only: absolute PATH folders, never the current folder (Windows would look there
+    first) and never a folder inside the kit or a reel."""
+    exts = [""]
+    if sys.platform == "win32":                  # Windows runs only files with a PATHEXT extension
+        pathext = [e.lower() for e in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if e]
+        exts = [""] if Path(name).suffix.lower() in pathext else pathext
+    if os.path.isabs(name):
+        cands = [Path(name + e) for e in exts]
+    else:
+        if os.sep in name or "/" in name:
+            raise SystemExit(f"give {name} as a bare program name or a full path")
+        cands = []
+        for d in os.environ.get("PATH", "").split(os.pathsep):
+            d = d.strip('"')
+            if not d or not os.path.isabs(d):
+                continue
+            cands += [Path(d) / (name + e) for e in exts]
+    kit = os.path.realpath(KIT_ROOT)
+    for c in cands:
+        if c.is_file() and (sys.platform == "win32" or os.access(c, os.X_OK)):
+            real = os.path.realpath(c)
+            if real == kit or real.startswith(kit + os.sep):
+                continue
+            return real
+    return None
+
+
 def tool(name):
-    """ffmpeg / ffprobe from FFMPEG / FFPROBE or the PATH."""
-    p = env(name.upper()) or shutil.which(name)
+    """ffmpeg / ffprobe from FFMPEG / FFPROBE (full paths, in the kit's .env or your environment) or the PATH."""
+    p = env(name.upper())
+    p = which(p) if p else which(name)
     if not p:
         raise SystemExit(f"{name} not found: install it or set {name.upper()} to its full path")
     return p
+
+
+def check_base(url, what):
+    """Service addresses must be https://, or http:// on this computer (localhost, 127.0.0.1) for a local server."""
+    u = urllib.parse.urlparse(url)
+    if u.scheme == "https" and u.hostname:
+        return url
+    if u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1", "::1"):
+        return url
+    raise SystemExit(f"{what} must start with https:// (or http://localhost / http://127.0.0.1 for a local server): {url}")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"redirect to {newurl} refused (the key is never sent on)",
+                                     headers, fp)
+
+
+OPENER = urllib.request.build_opener(_NoRedirect)       # every request that carries a key goes through this
 
 
 def hyperframes_cmd():

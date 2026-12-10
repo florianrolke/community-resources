@@ -24,6 +24,12 @@ at full size, then the scenes.
 Manual route (any image tool, no key needed here): paste each prompt file into the tool you like, attach the
 reference portraits it names, and save the result as <reel>/stills/<id>.png (or .jpg). Every script after this one
 only looks at those files.
+
+Safety, for reel folders that came from someone else: a prompt must be a .txt file and a picture (refs, "use") a .png,
+.jpg, .jpeg or .webp file, inside the kit or the reel folder, so a shared reel.json cannot make this script send another
+file of yours to the image service. IMAGE_API_BASE must be https:// (or http://localhost / http://127.0.0.1 for a server
+on this computer); a redirect is refused, so the key goes to that address only; a returned picture address must be
+https://.
 """
 import base64
 import json
@@ -34,7 +40,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, cli, env, next_free  # noqa: E402
+from common import OPENER, Reel, check_base, cli, env, next_free  # noqa: E402
 
 
 def find(R, sid, use=None):
@@ -63,12 +69,15 @@ def call(base, key, model, size, prompt, refs):
         req = urllib.request.Request(base.rstrip("/") + "/images/generations", method="POST",
                                      data=json.dumps({"model": model, "prompt": prompt, "size": size, "n": 1}).encode(),
                                      headers={**auth, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
+    with OPENER.open(req, timeout=600) as r:            # no redirects: the key goes to this address only
         data = json.loads(r.read())
     item = data["data"][0]
     if item.get("b64_json"):
         return base64.b64decode(item["b64_json"])
-    with urllib.request.urlopen(item["url"], timeout=300) as r:
+    url = str(item.get("url", ""))
+    if not url.startswith("https://"):
+        raise SystemExit(f"the image service returned a picture address that is not https://: {url[:80]}")
+    with OPENER.open(url, timeout=300) as r:
         return r.read()
 
 
@@ -95,7 +104,7 @@ def main():
             raise SystemExit(f"'{sid}' is not in reel.json stills")
         visit(sid)
     want = order
-    base = env("IMAGE_API_BASE", "https://api.openai.com/v1")
+    base = check_base(env("IMAGE_API_BASE", "https://api.openai.com/v1"), "IMAGE_API_BASE")
     model, size = env("IMAGE_MODEL", "gpt-image-1"), env("IMAGE_SIZE", "1024x1536")
     key = None if dry else env("IMAGE_API_KEY", required=True)
     R.stills.mkdir(exist_ok=True)
@@ -111,7 +120,7 @@ def main():
         if missing:
             print(f"{sid}: needs the reference picture(s) {', '.join(missing)} first")
             continue
-        prompt = (R.root / s["prompt"]).read_text(encoding="utf-8")
+        prompt = R.prompt_file(s).read_text(encoding="utf-8")
         todo += 1
         with_refs += bool(s.get("refs"))
         planned.add(sid)

@@ -6,7 +6,11 @@ voice and effects tracks, and events.js. Run it after events.py and sound.py, an
 The page folder is generated: rebuilding replaces what is in it. Your own files (stills/, voice/, takes/, render/) are
 never touched. A still is taken from the file named in reel.json stills "use", else the newest of stills/<id>.png,
 <id>-v2.png ... (png, jpg, jpeg or webp), else stand-in/stills/<id>.png (make_placeholders.py).
+
+Safety: the title is HTML-escaped, every picture name and color in events.json is checked again (events.json may have
+come with a shared reel), and nothing is written outside page/.
 """
+import html
 import json
 import shutil
 import sys
@@ -16,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import IMG_H, IMG_W, TEMPLATE, Reel, cli, load_json  # noqa: E402
+from common import IMG_H, IMG_W, TEMPLATE, Reel, cli, css_color, load_json, safe_id  # noqa: E402
 
 
 def cover(src, dst):
@@ -39,16 +43,23 @@ def main(folder):
     R = Reel(folder)
     reel = R.data()
     EV = load_json(R.events_path)
+    try:
+        EV["D"] = float(EV["D"])
+    except (KeyError, TypeError, ValueError):
+        raise SystemExit("events.json has no duration: run events.py again")
+    for k, v in (EV.get("colors") or {}).items():
+        safe_id(k, "color name")
+        css_color(v, f"color {k}", allow_var=False)
     R.assets.mkdir(parents=True, exist_ok=True)
     for f in ("scene.js", "studio.js"):
         shutil.copy2(TEMPLATE / "page" / f, R.page / f)
     (R.page / "hyperframes.json").write_text(json.dumps({"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
                                                          "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}, "media": {"autoProxy": True}}, indent=1), encoding="utf-8")
     (R.page / "meta.json").write_text(json.dumps({"id": "punchline-reel", "name": "punchline-reel"}), encoding="utf-8")
-    html = (TEMPLATE / "page" / "index.html").read_text(encoding="utf-8")
-    html = html.replace("{{DURATION}}", str(EV["D"])).replace("{{VOICE}}", "voice.wav").replace("{{SFX}}", "sfx.wav")
-    html = html.replace("{{TITLE}}", reel.get("title", "Punchline Reel"))
-    (R.page / "index.html").write_text(html, encoding="utf-8")
+    page = (TEMPLATE / "page" / "index.html").read_text(encoding="utf-8")
+    page = page.replace("{{DURATION}}", f"{EV['D']:.2f}").replace("{{VOICE}}", "voice.wav").replace("{{SFX}}", "sfx.wav")
+    page = page.replace("{{TITLE}}", html.escape(str(reel.get("title", "Punchline Reel")), quote=True))
+    (R.page / "index.html").write_text(page, encoding="utf-8")
     (R.page / "events.js").write_text("window.EV=" + json.dumps(EV, ensure_ascii=False) + ";", encoding="utf-8")
     for k in range(6):
         p = R.assets / f"grain-{k}.png"
@@ -71,7 +82,9 @@ def main(folder):
                 needed.add(part["still"])
     missing, stand = [], []
     for name in sorted(needed):
-        sid = name[:-4]
+        if not str(name).endswith(".jpg"):
+            raise SystemExit(f"bad picture name in events.json: {name!r} (run events.py again)")
+        sid = safe_id(name[:-4], "still in events.json")
         src = R.still_file(sid, uses.get(sid))
         if not src or not src.exists():
             src = R.root / "stand-in" / "stills" / f"{sid}.png"

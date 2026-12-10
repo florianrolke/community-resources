@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, cli, env, next_free, norm  # noqa: E402
+from common import OPENER, Reel, check_base, cli, env, next_free, norm, safe_id  # noqa: E402
 
 
 def search(words, tag=None, language="en", n=15):
@@ -38,11 +38,11 @@ def search(words, tag=None, language="en", n=15):
         q["title"] = words
     if tag:
         q["tag"] = tag
-    base = env("FISH_API_BASE", "https://api.fish.audio").rstrip("/")
+    base = check_base(env("FISH_API_BASE", "https://api.fish.audio"), "FISH_API_BASE").rstrip("/")
     key = env("FISH_AUDIO_API_KEY", required=True)
     req = urllib.request.Request(base + "/model?" + urllib.parse.urlencode(q),
                                  headers={"Authorization": "bearer".capitalize() + " " + key})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with OPENER.open(req, timeout=60) as r:          # no redirects: the key goes to this address only
         data = json.loads(r.read())
     for it in data.get("items", []):
         desc = re.sub(r"\s+", " ", str(it.get("description", "")))[:80]
@@ -93,6 +93,8 @@ def measure(R):
 
 def audition(R, ids, text, speed, dry):
     out = R.root / "auditions"
+    ids = [safe_id(v, "voice id") for v in ids]
+    url = check_base(env("FISH_API_BASE", "https://api.fish.audio"), "FISH_API_BASE").rstrip("/") + "/v1/tts"
     if dry:
         for vid in ids:
             print(f"would record {vid[:8]}... at speed {speed}: {text}  -> auditions/{next_free(out / f'{vid[:8]}.wav').name}")
@@ -102,7 +104,6 @@ def audition(R, ids, text, speed, dry):
     import time
     out.mkdir(exist_ok=True)
     key = env("FISH_AUDIO_API_KEY", required=True)
-    url = env("FISH_API_BASE", "https://api.fish.audio").rstrip("/") + "/v1/tts"
     model = env("FISH_MODEL", "s2.1-pro-free")
     for vid in ids:
         dst = next_free(out / f"{vid[:8]}.wav")

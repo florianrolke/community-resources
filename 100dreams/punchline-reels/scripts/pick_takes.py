@@ -27,7 +27,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, cli, next_free, norm, write_json  # noqa: E402
+from common import Reel, cli, next_free, norm, safe_id, write_json  # noqa: E402
 
 
 def load16(p):
@@ -66,11 +66,12 @@ def main():
         sys.exit(2)
     R = Reel(args[0])
     reel = R.data()
-    manual = dict(a.split("=", 1) for a in pos if "=" in a)
-    one = opt.get("--take")
+    manual = {safe_id(k, "line n"): safe_id(v, "take") for k, v in (a.split("=", 1) for a in pos if "=" in a)}
+    one = safe_id(opt["--take"], "take") if "--take" in opt else None
     takes = sorted(p.name for p in R.takes.iterdir() if p.is_dir()) if R.takes.exists() else []
+    takes = [safe_id(t, "take folder") for t in takes]
     if "--takes" in opt:
-        asked = [t for t in opt["--takes"].split(",") if t]
+        asked = [safe_id(t, "take") for t in opt["--takes"].split(",") if t]
         unknown = [t for t in asked if t not in takes]
         if unknown:
             raise SystemExit(f"no take folder {', '.join(unknown)} in {R.takes}")

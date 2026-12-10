@@ -1,5 +1,6 @@
-numpy
-scipy
-soundfile
-Pillow
-faster-whisper  # optional: ranks voice takes and measures word times; the first run downloads the whisper model
+# the versions the kit was tested with (2026-12-09)
+numpy==2.5.4
+scipy==1.18.1
+soundfile==0.14.0
+Pillow==13.0.0
+faster-whisper==1.2.1  # optional: ranks voice takes and measures word times; the first run downloads the whisper model
