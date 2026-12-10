@@ -134,10 +134,12 @@ def no_links(folder, what):
     folder = str(folder)
     found = [folder] if islink(folder) else []
     for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
-        for n in dirnames + filenames:
+        for n in list(dirnames) + filenames:
             q = os.path.join(dirpath, n)
             if islink(q):
                 found.append(q)
+                if n in dirnames:
+                    dirnames.remove(n)           # never walk into it
     if found:
         raise SystemExit(f"refusing {what}: it holds a link or junction that points somewhere else:\n  "
                          + "\n  ".join(found) + "\nReplace each with a real file or folder (or remove it) first.")
@@ -165,6 +167,18 @@ def check_reel(d):
         css_color(v, f"color {k}", allow_var=False)
     for l in d.get("lines", []):
         safe_id(l.get("n"), "line n")
+    pauses = d.get("pauses") or {}
+    for k, v in list(pauses.items()) + [(f"after {a}", b) for a, b in (pauses.get("after") or {}).items()]:
+        if k == "after":
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 10:
+            raise SystemExit(f"bad pause {k}: {v!r} (a number of seconds from 0 to 10)")
+    for k, v in (d.get("voices") or {}).items():
+        sp, g = v.get("speed", 1.0), v.get("gain_db", 0.0)
+        if isinstance(sp, bool) or not isinstance(sp, (int, float)) or not 0.5 <= sp <= 2.0:
+            raise SystemExit(f"bad speed for voice {k}: {sp!r} (0.5 to 2.0)")
+        if isinstance(g, bool) or not isinstance(g, (int, float)) or not -30 <= g <= 30:
+            raise SystemExit(f"bad gain_db for voice {k}: {g!r} (-30 to 30)")
     if d.get("words") is not None and not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\.json$", str(d["words"])):
         raise SystemExit(f"bad words file name: {d['words']!r}")
     for s in d.get("stills", []):
@@ -379,7 +393,8 @@ OPENER = urllib.request.build_opener(_NoRedirect)       # every request that car
 
 # ---------------------------------------------------------------- HyperFrames, started safely
 PAGE_TOP = {"index.html", "scene.js", "studio.js", "events.js", "hyperframes.json", "meta.json", "assets",
-            ".hyperframes", "snaps"}
+            ".hyperframes"}
+HF_STATE = {"hf-ids-stamped.json", "history-id", "video-state-lock", "video-state.json"}   # what the preview writes
 ASSET_RE = re.compile(r"^(grain-[0-5]\.png|voice\.wav|sfx\.wav|[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.jpg)$")
 NPM_FILES = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "node_modules", ".npmrc", ".yarnrc",
              ".yarnrc.yml", "pnpm-workspace.yaml")
@@ -388,14 +403,17 @@ TOKEN_RE = re.compile(r"^[A-Za-z0-9@._/:=+-]+$")
 
 def check_page(R):
     """Stop before HyperFrames runs in a page folder that holds anything build_page.py and HyperFrames do not write,
-    when the reel folder brings npm files, or when any folder above the page holds a local hyperframes package (npm
-    would run that one instead of the real one). Run by build_page.py and render.py (render and preview)."""
+    when the reel folder brings npm files, or when the page folder or any folder above it holds a node_modules folder
+    (npx would search its .bin for programs). Run by build_page.py and render.py (render and preview)."""
     problems, unused = [], []
     no_links(R.root, f"the reel folder {R.root}")
     if R.page.exists():
         for p in sorted(R.page.iterdir()):
             if p.name not in PAGE_TOP:
                 problems.append(f"{p}  (build_page.py does not write this)")
+        hf = R.page / ".hyperframes"
+        if hf.is_dir():
+            problems += [f"{q}  (HyperFrames does not write this)" for q in sorted(hf.iterdir()) if q.name not in HF_STATE]
         if R.assets.exists():
             used = set()
             if R.events_path.exists():
@@ -412,11 +430,10 @@ def check_page(R):
         if (R.root / n).exists():
             problems.append(f"{R.root / n}  (a reel folder never needs npm files)")
     for d in [R.page] + list(R.page.parents):
-        nm = d / "node_modules"
-        hits = [nm / "hyperframes"] if (nm / "hyperframes").exists() else []
-        if (nm / ".bin").is_dir():
-            hits += sorted((nm / ".bin").glob("hyperframes*"))
-        problems += [f"{h}  (npm would run this local hyperframes instead of the real one)" for h in hits]
+        if (d / "node_modules").exists():
+            problems.append(f"{d / 'node_modules'}  (npx puts every node_modules/.bin above the page on the program search "
+                            "path, so a program in it could run in place of node or HyperFrames: move the kit and your reels "
+                            "to a folder with no node_modules folder above it)")
     if problems:
         raise SystemExit("refusing to run HyperFrames here:\n  " + "\n  ".join(problems)
                          + "\nIf you did not put these there yourself, do not run this reel.")

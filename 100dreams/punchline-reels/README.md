@@ -47,7 +47,8 @@ The pictures go in `stills/`, the voice files in `voice/`. You do not need to to
 
 On Windows, run the commands below in PowerShell or Git Bash. Always start Python with `python -X utf8`, and keep the
 kit in a short folder near the top of a drive: Windows limits paths to 260 characters, and a render
-writes several folders deep. Every script prints its options with `--help`.
+writes several folders deep. Keep it where no folder above it holds a `node_modules` folder (npx would search those
+for programs, so `render.py` refuses to start there). Every script prints its options with `--help`.
 
 ## Render the example first ($0, about 5 minutes)
 
@@ -133,21 +134,27 @@ What the scripts check, and refuse with a message:
   inside the kit folder or the reel folder. `generate_stills.py` uploads only such files.
 - **Links**: a reel folder (or the kit's template folder) that holds a symbolic link or a junction anywhere inside it
   is refused, because a script could write through it to a file elsewhere.
-- **What reaches the page**: the title is escaped, numbers are forced to numbers, colors must be `#hex`, `rgb()` or
-  `rgba()`, picture names, card types, visual kinds and ease names come from fixed lists or patterns. The page loads
-  only GSAP 3.14.2 (pinned with an integrity hash) and two Google fonts from the web.
+- **The page itself**: a `page/` folder that comes with a reel is never used as it is. Before every render and every
+  preview, `render.py` builds the page again: `index.html`, `scene.js`, `studio.js`, `events.js`, `hyperframes.json`,
+  `meta.json`, the grain and the audio are written fresh from the kit's `template/page/` and your reel. Edits to the
+  page belong in `template/page/`.
+- **What reaches the page**: the title is escaped, numbers are forced to numbers, palette colors must be `#hex`,
+  `rgb()` or `rgba()` (text colors may also be `var(--name)`), and picture names, card types, visual kinds and ease
+  names must match fixed lists or patterns. The page loads only GSAP 3.14.2 (pinned with an integrity hash) and two
+  Google fonts from the web.
 - **HyperFrames** (render and `--preview`): started without a shell, found on your PATH only, with checked arguments,
   and on Windows without looking in the current folder. It does not start when the page folder holds anything besides
   what `build_page.py` and HyperFrames write, when the reel folder holds npm files (`package.json`, `node_modules`,
-  `.npmrc` and the like), or when the page folder or any folder above it holds `node_modules/hyperframes` or
-  `node_modules/.bin/hyperframes*`. Your render name may hold letters, digits, spaces and `. _ - ( )` only.
+  `.npmrc` and the like), or when the page folder or any folder above it holds a `node_modules` folder. Your render
+  name may hold letters, digits, spaces and `. _ - ( )` only.
 - **Settings**: only the kit folder's own `.env` is read.
 - **Keys**: service addresses must be `https://` (or `http://localhost` / `http://127.0.0.1` for a server on your
   computer), redirects are refused, and a picture address returned by the image service must be `https://`.
-- **Size**: a reel longer than 180 s is refused.
+- **Size**: a reel longer than 180 s is refused, and pauses (0 to 10 s), voice speeds (0.5 to 2) and gains (-30 to
+  30 dB) must stay in range.
 
 What the kit does not check: the pictures and sounds themselves (they are opened by Pillow, soundfile and ffmpeg), what
-your browser does with the preview, and anything outside these scripts.
+your browser does with the preview, your own Node, npm and PATH setup, and anything outside these scripts.
 
 ## Costs
 

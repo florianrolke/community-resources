@@ -24,7 +24,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import Reel, cli, write_json  # noqa: E402
+from common import Reel, check_length, cli, write_json  # noqa: E402
 from sfx import lufs  # noqa: E402
 
 SR = 48000
@@ -70,7 +70,7 @@ def main(folder, stand_in=False):
     reel = R.data()
     if stand_in:
         T = R.timing()
-        n = int(T["duration"] * SR)
+        n = int(check_length(T.get("duration"), "timing.json") * SR)
         sf.write(str(R.root / "voice-track.wav"), np.zeros((n, 2)), SR, subtype="PCM_16")
         print(f"voice-track.wav: {T['duration']} s of silence, timed from timing.json (a stand-in for the real voice)")
         return
@@ -105,6 +105,7 @@ def main(folder, stand_in=False):
         parts.append((int(t * SR), y))
         t += len(y) / SR + after.get(n, default)
     dur = round(lines[-1]["end"] + tail, 2)
+    check_length(dur, "the assembled voice track")
     out = np.zeros(int(dur * SR))
     for i, y in parts:
         out[i:i + len(y)] += y[: len(out) - i]

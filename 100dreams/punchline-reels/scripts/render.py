@@ -6,6 +6,10 @@ render with the same name becomes <name>-v2.mp4.
   python -X utf8 scripts/render.py <reel> --preview [--no-open]     the HyperFrames preview in your browser (Ctrl+C stops it)
   (--name=... and --workers=1 work too; the default name is the reel folder's name)
 
+Before every render and every preview, the page is built again from the kit's template/page/ and your reel
+(build_page.py), so a page folder that came with a reel is never used as it was. Edits to the page belong in
+template/page/.
+
 HyperFrames writes to a short name first (render/raw.mp4, raw-v2.mp4 ...), because on Windows a long name inside a deep
 folder passes the 260-character path limit in its temporary folder. The leveled copy then gets the name you asked for.
 Keep reel folders shallow on Windows all the same.
@@ -29,6 +33,7 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_page  # noqa: E402
 from common import Reel, cli, hyperframes_call, load_json, next_free, tool  # noqa: E402
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,99}$")
@@ -43,8 +48,7 @@ def main():
     args, opt = cli(__doc__, valued=("--name", "--workers"), flags=("--preview", "--no-open"))
     R = Reel(args[0])
     if opt.get("--preview"):
-        if not (R.page / "index.html").exists():
-            raise SystemExit("no page yet: run build_page.py first")
+        build_page.main(args[0])                 # the page is rebuilt from the kit's template every time: never trusted
         cmd, env = hyperframes_call(R, ["preview", "--foreground"] + (["--no-open"] if opt.get("--no-open") else []))
         print("preview:", " ".join(cmd), "(Ctrl+C stops it)", flush=True)
         try:
@@ -60,8 +64,7 @@ def main():
         assert 1 <= workers <= 16
     except (ValueError, AssertionError):
         raise SystemExit("--workers must be a whole number from 1 to 16")
-    if not (R.page / "index.html").exists():
-        raise SystemExit("no page yet: run build_page.py first")
+    build_page.main(args[0])                     # the page is rebuilt from the kit's template every time: never trusted
     ff, fp = tool("ffmpeg"), tool("ffprobe")
     R.render.mkdir(exist_ok=True)
     raw = next_free(R.render / "raw.mp4")

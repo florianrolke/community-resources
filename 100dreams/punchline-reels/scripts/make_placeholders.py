@@ -82,7 +82,7 @@ def voice(R):
         if p.exists():
             continue
         speed = reel.get("voices", {}).get(l.get("voice", ""), {}).get("speed", 1.0)
-        d = max(0.6, 0.33 * len(l.get("say", l["text"]).split()) / speed)
+        d = min(30.0, max(0.6, 0.33 * len(l.get("say", l["text"]).split()) / speed))     # a line never needs more
         t = np.arange(int(d * sr)) / sr
         f0 = 140 if l.get("voice") != "narrator" else 110
         x = (np.sin(2 * np.pi * f0 * t) + 0.3 * np.sin(4 * np.pi * f0 * t)) * (0.55 + 0.45 * np.abs(np.sin(2 * np.pi * 2.6 * t)))

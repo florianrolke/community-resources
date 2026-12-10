@@ -3,8 +3,10 @@ voice and effects tracks, and events.js. Run it after events.py and sound.py, an
 
   python -X utf8 scripts/build_page.py <reel>
 
-The page folder is generated: rebuilding replaces what is in it. Your own files (stills/, voice/, takes/, render/) are
-never touched. A still is taken from the file named in reel.json stills "use", else the newest of stills/<id>.png,
+The page folder is generated, and never trusted: every build writes index.html, scene.js, studio.js, events.js,
+hyperframes.json, meta.json, the grain and the audio again from the kit's template/page/ and your reel, and render.py
+runs this build itself before every render and preview. Edits to the page belong in template/page/. Your own files
+(stills/, voice/, takes/, render/) are never touched. A still is taken from the file named in reel.json stills "use", else the newest of stills/<id>.png,
 <id>-v2.png ... (png, jpg, jpeg or webp), else stand-in/stills/<id>.png (make_placeholders.py).
 
 Safety: the title is HTML-escaped, every picture name and color in events.json is checked again (events.json may have
@@ -74,10 +76,8 @@ def main(folder):
     page = page.replace("{{TITLE}}", html.escape(str(reel.get("title", "Punchline Reel")), quote=True))
     (R.page / "index.html").write_text(page, encoding="utf-8")
     (R.page / "events.js").write_text("window.EV=" + json.dumps(EV, ensure_ascii=False) + ";", encoding="utf-8")
-    for k in range(6):
-        p = R.assets / f"grain-{k}.png"
-        if not p.exists():
-            grain(p, 100 + k)
+    for k in range(6):                           # written every time, like everything else in page/
+        grain(R.assets / f"grain-{k}.png", 100 + k)
     uses = {s["id"]: s.get("use") for s in reel.get("stills", [])}
     needed = set()
     for w in EV["worlds"]:

@@ -255,8 +255,9 @@ app's buttons sit there).
 
 `build_page.py` writes `<reel>/page/` from `template/page/`: `index.html` (styles), `scene.js` (the engine, drawn from
 time alone, so every frame is exact and seekable), `studio.js`, `events.js`, the cropped stills, six film-grain tiles,
-the voice and the effects track. Do not edit the page inside a reel; it is rebuilt every time. To change the look for
-every reel, edit `template/page/`.
+the voice and the effects track. The page is rebuilt on every build, render and preview (`render.py` runs
+`build_page.py` itself first), so edits belong in `template/page/` (they then apply to every reel), never in a reel's
+`page/`.
 
 The home-video look, in code: a calm hand-held drift on every shot, a push-in or pull-out per shot, motion blur on
 fast camera moves, grain that changes every frame, a vignette, REC with a blinking dot, the clock, the running
@@ -322,7 +323,8 @@ These add proof but carry rules. The kit does not include any of it.
 Treat a reel folder from someone else like a program: read its `reel.json` and look through it before running
 anything. The scripts refuse the known traps (ids that would write outside the reel, files outside the kit or of the
 wrong type, links and junctions, markup or outside addresses in the page, planted npm or program files near the page,
-plain-http service addresses and redirects, reels over 180 s), but the kit is not a sandbox. Look at a page only with
+plain-http service addresses and redirects, reels over 180 s, a `node_modules` folder above the page), and it rebuilds
+the page from `template/page/` before every render and preview, but the kit is not a sandbox. Look at a page only with
 `render.py <reel> --preview`, which runs the same checks as a render. README.md, "Running someone else's reel", lists
 exactly what is checked.
 
