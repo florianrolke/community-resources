@@ -1,0 +1,5 @@
+# the versions the kit was tested with (2026-12-10, Python 3.12, Windows 11)
+numpy==2.5.4
+opencv-python-headless==5.0.0.93
+Pillow==13.0.0
+faster-whisper==1.2.1

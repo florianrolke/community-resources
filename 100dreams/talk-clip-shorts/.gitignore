@@ -1,0 +1,48 @@
+# settings
+.env
+.env.*
+
+# your shorts: footage, transcripts, renders, work files and checks stay on your computer
+# (transcripts of other people's talks are their words: never commit them)
+shorts/
+media/
+transcripts/
+out/
+work/
+checks/
+renders/
+*.words.json
+
+# video, audio and pictures (git matches these case-insensitively on Windows only)
+*.mp4
+*.MP4
+*.m4v
+*.mov
+*.MOV
+*.mkv
+*.webm
+*.avi
+*.mts
+*.MTS
+*.m2ts
+*.wav
+*.WAV
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.jpg
+*.JPG
+*.jpeg
+*.png
+*.PNG
+*.heic
+*.HEIC
+
+# fonts are downloaded by you (Open Font License), not shipped
+fonts/*.ttf
+fonts/*.otf
+
+# Python
+__pycache__/
+*.log

@@ -1,0 +1,60 @@
+{
+ "id": "06",
+ "name": "It has to start small",
+ "version": "v1",
+ "note": "The spec behind the approved short 06, with placeholder paths. The footage and the transcript are not included. Single-camera desk video with the speaker's own close and wide cuts and burned-in text, 1920x1080 at 23.976 fps.",
+ "source": "media/simon-squibb-how-to-change-your-life.mp4",
+ "source_url": "https://www.youtube.com/watch?v=VvaoYLNXoeE",
+ "words": "transcripts/simon-squibb-how-to-change-your-life.m06.words.json",
+ "out_dir": "out",
+ "work_dir": "work",
+ "fps": [24000, 1001],
+ "pad_gradient": [0.12, 0.55],
+ "segments": [
+  {"in": 186.7712, "out": 205.4134, "note": "starts on the frame after a burned-in list card; the jump skips 3:25.4 to 3:30.2, which carries a burned-in 'Important' line; both ends of the jump sit on his own edit cuts"},
+  {"in": 210.21, "out": 218.1757}
+ ],
+ "voice_fade": [217.83, 0.07],
+ "drop_words_after": 218.0,
+ "force_break_before": [197.16, 210.52, 198.3],
+ "word_fixes": [
+  {"near": 186.62, "from": "When", "s": 186.82, "e": 186.98, "note": "audible onset at 186.82"},
+  {"near": 210.18, "from": "people", "s": 210.3, "e": 210.4, "note": "audible onset at 210.30"}
+ ],
+ "shots": [
+  {"from": 0, "h": 1505, "y0": -425, "x": 849, "cap_base": 1450, "note": "opening: his close shot framed small, a dark headroom band so the title sits above his head"},
+  {"from": 190.1, "h": 1150, "y0": -75, "x": 860, "cap_base": 1450, "note": "close, from the sentence 'We get 500 million views a month.'"},
+  {"from": 195.529, "h": 1080, "y0": -47, "x": 903, "cap_base": 1450, "note": "wide (his own cut)"},
+  {"from": 199.199, "h": 1150, "y0": -90, "x": 1026, "cap_base": 1450, "note": "close (his own cut)"},
+  {"from": 200.325, "h": 1080, "y0": -62, "x": 1028, "cap_base": 1450, "note": "wide (his own cut)"},
+  {"from": 204.246, "h": 1150, "y0": -70, "x": 883, "cap_base": 1450, "note": "close (his own cut)"},
+  {"from": 210.21, "h": 1080, "y0": -62, "x": 930, "cap_base": 1450, "note": "after the jump: punched in, so the jump reads as a cut"},
+  {"from": 216.341, "h": 1080, "y0": -57, "x": 966, "cap_base": 1450, "note": "wide (his own cut)"}
+ ],
+ "title": {"kicker": "SIMON SQUIBB", "lines": ["IT HAS TO", "START SMALL"], "cy": 502, "d": 3.2, "halo": [12, 150]},
+ "caption_base": 1450,
+ "label": "FAN EDIT · NOT AN OFFICIAL VIDEO",
+ "credits": ["From: Simon Squibb on YouTube", "Fan edit by YOUR NAME. Not an official video."],
+ "end_d": 3.6,
+ "end_cards": {
+  "deadline": {
+   "kicker": "100 DREAMS",
+   "big": ["$10,000 EACH", "FOR 100 CREATORS"],
+   "small": [
+    {"text": "FUNDED BY THE NATIONAL MEDIA AUTHORITY", "size": 36, "color": "accent", "tracking": 4, "gap": 46},
+    {"text": "APPLY BY DECEMBER 11", "size": 56, "color": "white", "gap": 30},
+    {"text": "1billionsummit.com/100dreams", "size": 34, "color": "white", "gap": 14}
+   ]
+  },
+  "summit": {
+   "kicker": "1 BILLION FOLLOWERS SUMMIT",
+   "big": ["DUBAI"],
+   "big_size": 176,
+   "small": [
+    {"text": "JANUARY 8 TO 10, 2027", "size": 56, "color": "white", "gap": 46},
+    {"text": "100 DREAMS · FUNDED BY THE NATIONAL MEDIA AUTHORITY", "size": 34, "color": "accent", "tracking": 2, "gap": 30}
+   ]
+  }
+ },
+ "variants": ["deadline", "summit"]
+}
