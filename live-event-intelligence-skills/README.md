@@ -13,7 +13,26 @@ python scripts/normalize_events.py --input tests/fixtures/mhi_events_raw.csv --o
 python scripts/generate_event_report.py --events reports/mhi-events-normalized.csv --contacts reports/mhi-linkedin-matches.csv --output reports/mhi-event-report.md
 ```
 
-## The conference pipeline (new)
+## Event picks for one person (new, December 2026)
+
+"Which events should I go to?" Give the skill a person profile (city, radius, dates, interests, niche) and it finds
+local meetups for the next weeks plus next year's conferences in that niche:
+
+```bash
+# Every public in-person Luma event around the city, free and with no key, plus the communities behind them.
+python -X utf8 -m scripts.discover_luma_events --profile samples/person-profile.example.json \
+  --output data/luma-events.csv --communities data/luma-communities.csv
+
+# Google search through Apify (free-plan actor): local formats per month and next year's niche conferences.
+python -X utf8 -m scripts.run_apify_google_serp --profile samples/person-profile.example.json \
+  --workers 4 --output data/person-serp.csv
+```
+
+Luma is where tech-hub meetups live, and web search barely indexes it: in the San Francisco Bay Area, Google, Exa
+and Tavily found 41 Luma events while the Luma map box found 310. Details and lessons are in
+`skills/discovering-live-events/SKILL.md`.
+
+## The conference pipeline
 
 Finding an event is half the job. These three turn a named event into a client-ready deliverable:
 

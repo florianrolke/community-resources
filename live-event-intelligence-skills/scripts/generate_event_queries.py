@@ -9,6 +9,78 @@ def _clean(values):
     return [v.strip() for v in values or [] if v and v.strip()]
 
 
+LEGAL_HINTS = ("law", "legal", "attorney", "lawyer", "paralegal", "judic", "litigat", "bar association")
+
+
+def _is_legal(niche: str) -> bool:
+    """Bar sections, CLEs and state bars only make sense for legal niches."""
+    text = f" {niche.lower()} "
+    return any(hint in text for hint in LEGAL_HINTS)
+
+
+def _months(window: dict | None) -> list[str]:
+    """'December 2026', 'January 2027', ... for every month the window touches."""
+    from datetime import date
+
+    if not window or not window.get("start") or not window.get("end"):
+        return []
+    start, end = date.fromisoformat(window["start"]), date.fromisoformat(window["end"])
+    out, y, m = [], start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        out.append(date(y, m, 1).strftime("%B %Y"))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def generate_person_queries(profile: dict) -> list[dict[str, str]]:
+    """Queries for one person: local meetups in their date window plus next year's conferences in their niche.
+
+    Profile keys (all optional except city): city, state, country, region, window {start, end},
+    conference_year, interests [..], niche_terms [..], local_formats [..], known_events [..],
+    known_associations [..], event_domains [..]. See samples/person-profile.example.json.
+    """
+    queries: list[dict[str, str]] = []
+
+    def add(stage: str, query: str, intent: str):
+        query = " ".join(query.split())
+        if query and query not in {q["query"] for q in queries}:
+            queries.append({"stage": stage, "query": query, "intent": intent})
+
+    city = (profile.get("city") or "").strip()
+    state = (profile.get("state") or "").strip()
+    if city and state and state.lower() not in city.lower():
+        # "Augusta" alone also matches Augusta, Missouri and Augusta, Maine: pin the state.
+        city = f"{city} {state}"
+    region = (profile.get("region") or profile.get("state") or profile.get("country") or "").strip()
+    conf_year = str(profile.get("conference_year") or "").strip()
+    months = _months(profile.get("window"))
+    interests = _clean(profile.get("interests"))
+    niche_terms = _clean(profile.get("niche_terms"))
+    formats = _clean(profile.get("local_formats")) or ["AI meetup", "business networking event", "chamber of commerce event"]
+    domains = _clean(profile.get("event_domains")) or ["meetup.com", "eventbrite.com", "luma.com"]
+
+    if city:
+        for fmt in formats:
+            for month in months[:3] or [""]:
+                add("person_local_discovery", f"{fmt} {city} {month}", f"Find {fmt} near {city}")
+        for interest in interests:
+            add("person_local_discovery", f"{interest} meetup {city}", "Find recurring interest meetups")
+            add("person_local_discovery", f"{interest} community {city} events", "Find communities that host events")
+        for domain in domains:
+            for interest in interests[:3]:
+                add("person_local_discovery", f"site:{domain} {interest} {city}", f"Find {domain} listings")
+    for assoc in _clean(profile.get("known_associations")):
+        add("person_local_discovery", f'"{assoc}" events calendar', "Find association calendar")
+    for term in niche_terms:
+        add("person_conference_discovery", f"{term} conference {conf_year}", "Find niche conferences")
+        add("person_conference_discovery", f"best {term} conferences {conf_year}", "Find conference roundups")
+        if region:
+            add("person_conference_discovery", f"{term} conference {region} {conf_year}", "Find regional conferences")
+    for event in _clean(profile.get("known_events")):
+        add("person_conference_discovery", f'"{event}" {conf_year} dates location', "Confirm a known event's dates")
+    return queries
+
+
 def generate_queries(
     niche: str,
     city: str = "",
@@ -86,26 +158,34 @@ def generate_queries(
             add("local_suburb_discovery", f'"{niche}" society "{state}" conference', "Find state society conferences")
 
     levels = {level.lower() for level in _clean(association_levels)}
+    legal = _is_legal(niche)
     if levels:
         if "local" in levels:
+            local_terms = ["chapter", "section", "committee", "luncheon", "breakfast", "webinar", "meeting"]
+            if legal:
+                local_terms.insert(6, "CLE")
             for place in places:
                 if not place:
                     continue
-                for term in ["chapter", "section", "committee", "luncheon", "breakfast", "webinar", "CLE", "meeting"]:
+                for term in local_terms:
                     add(
                         "local_association_discovery",
                         f'"{niche}" "{term}" "{place}" {year}'.strip(),
                         "Find local association chapters, committees, and recurring meetings",
                     )
-                add(
-                    "local_association_discovery",
-                    f'"{place}" bar association "{niche}" events {year}'.strip(),
-                    "Find local bar/association event calendars when relevant",
-                )
+                if legal:
+                    add(
+                        "local_association_discovery",
+                        f'"{place}" bar association "{niche}" events {year}'.strip(),
+                        "Find local bar/association event calendars when relevant",
+                    )
         if "regional" in levels:
             region_terms = _clean([state, city])
+            regional_terms = ["section", "chapter", "annual meeting", "conference", "seminar"]
+            if legal:
+                regional_terms = ["state bar"] + regional_terms + ["CLE"]
             for region in region_terms:
-                for term in ["state bar", "section", "chapter", "annual meeting", "conference", "seminar", "CLE"]:
+                for term in regional_terms:
                     add(
                         "regional_association_discovery",
                         f'"{niche}" "{term}" "{region}" {year}'.strip(),
@@ -156,7 +236,8 @@ def generate_queries(
 
 def main():
     parser = argparse.ArgumentParser(description="Generate layered live-event deep research queries.")
-    parser.add_argument("--niche", required=True)
+    parser.add_argument("--niche", default="", help="required unless --profile is given")
+    parser.add_argument("--profile", default="", help="person profile JSON: local meetups + next year's conferences")
     parser.add_argument("--city", default="")
     parser.add_argument("--state", default="")
     parser.add_argument("--year", default="")
@@ -172,11 +253,18 @@ def main():
     parser.add_argument("--known-associations", nargs="*", default=[])
     parser.add_argument("--output", default="")
     args = parser.parse_args()
-    rows = generate_queries(
-        args.niche, args.city, args.state, args.year, args.event_name, args.adjacent,
-        args.asset_terms, args.official_domains, args.industry_publications, args.companies,
-        args.people, args.suburbs, args.association_levels, args.known_associations,
-    )
+    if args.profile:
+        from pathlib import Path
+
+        rows = generate_person_queries(json.loads(Path(args.profile).read_text(encoding="utf-8")))
+    elif args.niche:
+        rows = generate_queries(
+            args.niche, args.city, args.state, args.year, args.event_name, args.adjacent,
+            args.asset_terms, args.official_domains, args.industry_publications, args.companies,
+            args.people, args.suburbs, args.association_levels, args.known_associations,
+        )
+    else:
+        parser.error("give --niche or --profile")
     if args.output:
         if args.output.lower().endswith(".json"):
             write_json(args.output, rows)

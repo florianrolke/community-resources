@@ -38,12 +38,10 @@ Uses the official `apify/google-search-scraper` (available on free tier) to run 
 
 ```powershell
 python -m scripts.run_apify_google_serp `
-  --queries "BNI chapter Augusta GA 2026 networking meeting
-Augusta Metro Chamber of Commerce events 2026
-business networking events Augusta Georgia 2026
-chamber of commerce mixer Augusta GA" `
+  --niche "business networking" --city "Augusta" --state GA --year 2026 `
+  --known-associations "BNI" "Augusta Metro Chamber of Commerce" `
   --output data/google-serp-results.csv `
-  --results-per-page 10
+  --results-per-page 10 --workers 4
 
 python -m scripts.normalize_events --input data/google-serp-results.csv --output reports/events-normalized.csv
 python -m scripts.dedupe_events --input reports/events-normalized.csv --output reports/events-deduped.csv
@@ -81,3 +79,44 @@ python scripts/discover_events_serp.py --niche "family law" --city "Chicago" --s
 ```
 
 Use this mode to find bar sections, state associations, chapters, committees, CLEs, annual meetings, webinars, sponsor pages, exhibitor lists, and recurring lunches/breakfasts.
+
+## Person Mode: Event Picks for One Person (added 2026-12)
+
+Use this when someone asks "which events should I go to?": local meetups in the next few weeks plus the best
+conferences in their niche next year. One profile JSON per person (copy `samples/person-profile.example.json`):
+city, center `lat`/`lng`, `radius_km`, date `window`, `conference_year`, `interests`, `niche_terms`,
+`local_formats`, `known_events`, `known_associations`, `luma_keywords`.
+
+```powershell
+# 1. Luma map box: free, no key. Every public in-person event around the city, plus the communities behind them.
+python -X utf8 -m scripts.discover_luma_events --profile data/person.json `
+  --raw-out data/luma-raw.json --output data/luma-events.csv --communities data/luma-communities.csv
+
+# 2. Apify Google search with person queries (local formats per month + next year's niche conferences).
+python -X utf8 -m scripts.run_apify_google_serp --profile data/person.json --workers 4 `
+  --token-env APIFY_API_TOKEN --output data/person-serp.csv
+
+# 3. Same pipeline as always.
+python -m scripts.normalize_events --input data/person-serp.csv --output reports/person-normalized.csv
+python -m scripts.dedupe_events --input reports/person-normalized.csv --output reports/person-deduped.csv
+```
+
+Then pick by hand: 4 to 6 local events and 3 conferences. Read each conference's official site for the dates
+before recommending it; search snippets often show last year's dates.
+
+### Luma lessons from real runs
+- Luma is where tech hubs list their meetups. Web search indexes it poorly: in the San Francisco Bay Area, Google,
+  Exa and Tavily together found 41 Luma events where the map box found 310.
+- Coverage depends on the city. December 2026 test: San Francisco 603 upcoming events, London 478, Denver 41,
+  Nashville 18, Augusta 1. In smaller cities the Google pass (chambers, BNI, Meetup, Eventbrite) carries the work.
+- The communities CSV answers "which communities should I join?": calendars that run several events and draw
+  registrations are active. Pass earlier `--raw-out` files as `--history` to mark recurring hosts.
+- Keep Luma calls sequential. Parallel calls sometimes come back empty without an error.
+- "Free" can hide a door charge in the description, and end times are sometimes wrong. Check the page.
+- Approval-required events usually accept people who answer the questions properly.
+- In San Francisco, two weekly lists are worth reading in full: the Cerebral Valley newsletter and the Bay Area
+  Founders Club list. In January, JPM Healthcare Week fills San Francisco with AI x health events.
+
+### Query generator change
+Legal terms (state bar, CLE, bar association) are only generated for legal niches now. Before, every niche got
+them, which wasted searches for real estate, geospatial, design and similar niches.

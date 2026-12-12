@@ -1,0 +1,18 @@
+{
+  "name": "Example member",
+  "city": "Denver",
+  "state": "CO",
+  "region": "Colorado",
+  "country": "US",
+  "lat": 39.7392,
+  "lng": -104.9903,
+  "radius_km": 35,
+  "window": {"start": "2027-01-04", "end": "2027-02-28"},
+  "conference_year": 2027,
+  "interests": ["AI", "real estate", "proptech"],
+  "local_formats": ["AI meetup", "chamber of commerce event", "business networking event"],
+  "niche_terms": ["real estate technology", "proptech"],
+  "known_events": ["Inman Connect", "NAR NXT"],
+  "known_associations": ["Colorado Association of REALTORS"],
+  "luma_keywords": ["AI", "agent", "real estate", "founder", "startup", "networking"]
+}
