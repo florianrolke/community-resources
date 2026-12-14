@@ -1,0 +1,46 @@
+[
+ {
+  "group": "team",
+  "name": "Ana Ruiz",
+  "role": "Program lead at Demo Labs",
+  "company": "Demo Labs",
+  "city": "New York, NY",
+  "linkedin": "https://www.linkedin.com/in/example-ana-ruiz-demo-000",
+  "website": "https://demolabs.example",
+  "domain": "demolabs.example",
+  "proof": "2026-11-23 own post: 'Today we launch the Demo Builders Program'"
+ },
+ {
+  "group": "partner",
+  "name": "Ben Okafor",
+  "role": "Program partner, founder of Northwind AI",
+  "company": "Northwind AI",
+  "city": "Chicago, IL",
+  "linkedin": "https://www.linkedin.com/in/example-ben-okafor-demo-000",
+  "website": "https://northwind-ai.example",
+  "domain": "northwind-ai.example",
+  "proof": "2026-11-24 own post: 'we are the Demo Builders Program partner for Chicago'"
+ },
+ {
+  "group": "partner",
+  "name": "Carla Jensen",
+  "role": "Program partner, Lakeside Automation",
+  "company": "Lakeside Automation",
+  "city": "Madison, WI",
+  "linkedin": "https://www.linkedin.com/in/example-carla-jensen-demo-000",
+  "website": "https://lakeside-automation.example",
+  "domain": "lakeside-automation.example",
+  "proof": "2026-11-25 own post: 'proud to be a founding Demo Builders Program partner'"
+ },
+ {
+  "group": "featured",
+  "name": "Dev Patel",
+  "role": "Owner, Corner Bakery Co. (case study)",
+  "company": "Corner Bakery Co.",
+  "city": "Austin, TX",
+  "linkedin": "",
+  "website": "https://cornerbakery.example",
+  "domain": "cornerbakery.example",
+  "proof": "Program page case study"
+ }
+]

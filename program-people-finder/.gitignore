@@ -1,0 +1,5 @@
+output/
+.env
+people.json
+!demo/people.json
+*.draft.json

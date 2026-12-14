@@ -1,0 +1,22 @@
+{
+ "https://www.linkedin.com/in/example-ana-ruiz-demo-000": {
+  "name": "Ana Ruiz",
+  "status": "confirmed",
+  "matched": [
+   "demo builders program",
+   "demo labs"
+  ]
+ },
+ "https://www.linkedin.com/in/example-ben-okafor-demo-000": {
+  "name": "Ben Okafor",
+  "status": "confirmed",
+  "matched": [
+   "northwind ai"
+  ]
+ },
+ "https://www.linkedin.com/in/example-carla-jensen-demo-000": {
+  "name": "Carla Jensen",
+  "status": "name only, check by hand",
+  "matched": []
+ }
+}

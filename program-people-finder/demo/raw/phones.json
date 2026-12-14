@@ -1,0 +1,34 @@
+{
+ "meta": {
+  "label": "phones",
+  "demo": true
+ },
+ "items": [
+  {
+   "linkedin_profile_url": "https://www.linkedin.com/in/example-ana-ruiz-demo-000",
+   "phone": "+1 212 555 0101",
+   "phone_status": "Found",
+   "found": true
+  },
+  {
+   "linkedin_profile_url": "https://www.linkedin.com/in/example-ben-okafor-demo-000",
+   "phone": "+1 312 555 0142",
+   "phone_status": "Found",
+   "found": true
+  },
+  {
+   "linkedin_profile_url": "https://www.linkedin.com/in/example-carla-jensen-demo-000",
+   "phone": null,
+   "phone_status": "Not found",
+   "found": false
+  },
+  {
+   "first_name": "Dev",
+   "last_name": "Patel",
+   "company_domain": "cornerbakery.example",
+   "phone": "+1 512 555 0177",
+   "phone_status": "Found",
+   "found": true
+  }
+ ]
+}

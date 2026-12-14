@@ -1,0 +1,38 @@
+{
+ "meta": {
+  "label": "email-check",
+  "demo": true
+ },
+ "items": [
+  {
+   "email": "ana@demolabs.example",
+   "status": "risky",
+   "is_catch_all": true
+  },
+  {
+   "email": "hello@demolabs.example",
+   "status": "valid",
+   "is_catch_all": false
+  },
+  {
+   "email": "ben@northwind-ai.example",
+   "status": "valid",
+   "is_catch_all": false
+  },
+  {
+   "email": "carla@lakeside-automation.example",
+   "status": "invalid",
+   "is_catch_all": false
+  },
+  {
+   "email": "info@lakeside-automation.example",
+   "status": "valid",
+   "is_catch_all": false
+  },
+  {
+   "email": "dev@cornerbakery.example",
+   "status": "unknown",
+   "is_catch_all": false
+  }
+ ]
+}

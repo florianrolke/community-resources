@@ -1,0 +1,46 @@
+{
+ "meta": {
+  "label": "work-emails",
+  "demo": true
+ },
+ "items": [
+  {
+   "first_name": "Ana",
+   "last_name": "Ruiz",
+   "email": null,
+   "likely_email": "ana@demolabs.example",
+   "company_email": "hello@demolabs.example",
+   "company_phones": []
+  },
+  {
+   "first_name": "Ben",
+   "last_name": "Okafor",
+   "email": "ben@northwind-ai.example",
+   "likely_email": "ben@northwind-ai.example",
+   "company_email": "",
+   "company_phones": [
+    "(312) 555-0199"
+   ]
+  },
+  {
+   "first_name": "Carla",
+   "last_name": "Jensen",
+   "email": null,
+   "likely_email": "carla@lakeside-automation.example",
+   "company_email": "info@lakeside-automation.example",
+   "company_phones": [
+    "608-555-0123"
+   ]
+  },
+  {
+   "first_name": "Dev",
+   "last_name": "Patel",
+   "email": null,
+   "likely_email": "dev@cornerbakery.example",
+   "company_email": "orders@cornerbakery.example",
+   "company_phones": [
+    "512-555-0150"
+   ]
+  }
+ ]
+}

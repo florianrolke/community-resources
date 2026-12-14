@@ -1,0 +1,18 @@
+{
+ "slug": "demo-program",
+ "program": "Demo Builders Program",
+ "country": "US",
+ "groups": {
+  "team": "Team behind the program",
+  "partner": "Program partners",
+  "featured": "Featured businesses"
+ },
+ "keywords": [
+  "Demo Builders Program"
+ ],
+ "organizer_companies": [
+  "Demo Labs"
+ ],
+ "people_file": "people.json",
+ "max_usd": 5
+}

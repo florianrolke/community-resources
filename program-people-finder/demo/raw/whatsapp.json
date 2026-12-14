@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "label": "whatsapp",
+  "demo": true
+ },
+ "items": [
+  {
+   "input": "+12125550101",
+   "number": "+12125550101",
+   "country": "US",
+   "hasWhatsApp": true
+  },
+  {
+   "input": "+13125550142",
+   "number": "+13125550142",
+   "country": "US",
+   "hasWhatsApp": false
+  },
+  {
+   "input": "+15125550177",
+   "number": "+15125550177",
+   "country": "US",
+   "hasWhatsApp": true
+  }
+ ]
+}

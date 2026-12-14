@@ -1,0 +1,35 @@
+{
+ "slug": "my-program",
+ "program": "Name Of The Program",
+ "country": "US",
+ "since": "2026-11-15",
+ "keywords": [
+  "Name Of The Program",
+  "Name Of The Program partner"
+ ],
+ "claim_phrases": [
+  "\"proud to be a Name Of The Program partner\"",
+  "\"selected as a Name Of The Program\"",
+  "\"founding Name Of The Program\""
+ ],
+ "organizer_companies": [
+  "Company Running The Program"
+ ],
+ "mention_profiles": [
+  "https://www.linkedin.com/in/the-program-lead"
+ ],
+ "max_posts_per_search": 200,
+ "max_usd": 15,
+ "enrich": [
+  "phones",
+  "emails",
+  "check_emails",
+  "whatsapp"
+ ],
+ "groups": {
+  "team": "Team behind the program",
+  "partner": "Partners",
+  "featured": "Featured businesses"
+ },
+ "people_file": "people.json"
+}
