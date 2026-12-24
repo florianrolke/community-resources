@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kinetic Impact stage</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1a16; color: #f4ead8; font: 16px system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  canvas { height: calc(100vh - 90px); border-radius: 14px; background: #000; }
+  .bar { display: flex; gap: 14px; align-items: center; width: min(760px, 92vw); }
+  input { flex: 1; } button { font: inherit; padding: 6px 18px; border: 0; border-radius: 99px; background: #ffd84d; cursor: pointer; }
+  #where { min-width: 210px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<!-- render.py films this canvas. The bar below is only for you, when you look at the page yourself -->
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="bar"><button id="play">Play</button><input id="slider" type="range" min="0" value="0" step="1"><span id="where"></span></div>
+<script src="/page/kinetic.js"></script>
+<script>
+const canvas = document.getElementById('c'), pen = canvas.getContext('2d');
+// the pure function: the same frame number always gives the same picture
+const render = f => K.render(f, pen);
+window.ready = (async () => {
+  try { const x = new FontFace('Inter', 'url(/page/fonts/InterVariable.woff2)', { weight: '100 900' }); if ((await fetch('/page/fonts/InterVariable.woff2', { method: 'HEAD' })).ok) document.fonts.add(await x.load()); } catch { }   // optional, see README
+  K.useWords(await (await fetch('/story/words.json')).json());
+  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/story/story.js'; s.onload = ok; s.onerror = () => no(new Error('story.js not found')); document.head.append(s); });
+  await K.load('/story/');
+  return K.frames;
+})();
+// ---- the preview bar: space = play, arrow keys = one frame back or forth
+const slider = document.getElementById('slider'), where = document.getElementById('where'), button = document.getElementById('play');
+let playing = false, busy = false, next = 0;
+async function show(f) { next = f; if (busy) return; busy = true; while (next !== null) { const n = next; next = null; await render(n); slider.value = n; const w = K.words.findLast(w => w.frame <= n); where.textContent = `frame ${n}  ${(n / 30).toFixed(2)} s  ${w ? w.word : ''}`; } busy = false; }
+function play(on) { playing = on; button.textContent = on ? 'Pause' : 'Play'; if (!on) return; const start = performance.now() - (+slider.value % (K.frames - 1)) / 30 * 1000; (async function step() { if (!playing) return; await show(Math.floor((performance.now() - start) / 1000 * 30) % K.frames); requestAnimationFrame(step); })(); }
+if (!new URLSearchParams(location.search).has('film')) window.ready.then(n => {
+  slider.max = n - 1; show(0); slider.oninput = () => { play(false); show(+slider.value); }; button.onclick = () => play(!playing);
+  addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); play(false); show(K.clamp(+slider.value + d, 0, n - 1)); } if (e.key === ' ') { e.preventDefault(); play(!playing); } });
+}).catch(e => { document.body.textContent = String(e); });
+</script>
+</body>
+</html>
