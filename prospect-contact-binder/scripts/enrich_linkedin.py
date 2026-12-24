@@ -4,38 +4,34 @@ Find the LinkedIn profile URL for people you already have names for.
 
 The problem this solves
 -----------------------
-A conference roster gives you "Cara McNulty, DPA — CEO, Vibrant Emotional
-Health". That is a real person you cannot yet contact. The single highest-value
-thing you can add is her actual LinkedIn URL, because a connection request
-mentioning her session is the warmest opener available before the event.
+A conference roster gives you "Casey Sampleton, DPA, CEO, Example Care". You know
+the name, but not how to reach the person. The LinkedIn URL lets you send a
+connection request that mentions their session.
 
 Two search engines, in order, because they fail differently
 ----------------------------------------------------------
-  1. Exa    — embedding-based. Markedly better at "which profile IS this exact
+  1. Exa   , embedding-based. Markedly better at "which profile IS this exact
               person". Free tier, but credits run out.
-  2. Tavily — keyword search. Weaker at disambiguation on its own, which is
+  2. Tavily, keyword search. Weaker at disambiguation on its own, which is
               exactly why the name check below is not optional. Free tier,
               separate quota, so it keeps working after Exa is dry.
 
 Every candidate URL from either engine goes through the same validation. The
 engine only proposes; the name check decides.
 
-The rule that matters: BOTH names must appear in the slug
----------------------------------------------------------
-A neural search will happily return a plausible-looking profile for a name it
-has never seen. Attaching that URL to a contact is worse than returning
-nothing — the row looks complete, so nobody re-checks it, and the outreach
-goes to a stranger. Surname alone is not enough either: an uncommon surname is
-often an uncommon *family*, so "Alex Nana-Sinkam" matched "brian-nana-sinkam"
-— right household, wrong person, and a message that lands as obviously
-automated. So: first name AND surname, or the URL is dropped.
+The rule that matters: the profile text must name the person AND the employer
+-----------------------------------------------------------------------------
+A search will happily return a plausible profile for a name it has never seen.
+Attaching that URL to a contact is worse than returning nothing: the row looks
+complete, nobody checks it again, and the message goes to a stranger. The check
+is in scripts/linkedin_match.py. It reads the profile text, not the URL.
 
 An empty cell is honest. A wrong cell is a wrong message.
 
 Usage
 -----
-    # One person, no file needed — good for spot-checking the matcher
-    python -X utf8 -m scripts.enrich_linkedin --name "Cara McNulty" --company "Vibrant Emotional Health"
+    # One person, no file needed, good for spot-checking the matcher
+    python -X utf8 -m scripts.enrich_linkedin --name "YOUR NAME" --company "YOUR COMPANY"
 
     # A whole CSV (needs person_name; organization strongly recommended)
     python -X utf8 -m scripts.enrich_linkedin \\
@@ -45,11 +41,11 @@ Usage
     python -X utf8 -m scripts.enrich_linkedin \\
         --input data/speakers-linkedin.csv --output data/speakers-linkedin.csv --only-missing
 
-    # Interrupted? Same command again — it resumes from the checkpoint.
+    # Interrupted? Same command again, it resumes from the checkpoint.
     # Force a clean run instead:
     python -X utf8 -m scripts.enrich_linkedin --input ... --output ... --no-resume
 
-Cost: $0. Both engines are free-tier.
+Cost: one or two searches per person from your own Exa or Tavily allowance.
 """
 
 from __future__ import annotations
@@ -116,7 +112,7 @@ def exa_search(pool: KeyPool, person: str, company: str) -> list[dict]:
     """
     Ask Exa for candidates, WITH the profile text.
 
-    The text is the whole point — it is what says where the person actually
+    The text is the whole point, it is what says where the person actually
     works, and without it there is nothing to verify against but the URL.
     Returns [{url, title, text}]; [] if Exa is unavailable or dry.
     """
@@ -201,8 +197,8 @@ def find_linkedin(exa: KeyPool, tavily: KeyPool, person: str, company: str) -> t
     """
     Exa first, Tavily second. Returns (url, confidence, source).
 
-    Every candidate is judged on the profile's own text — does it name this
-    person, at this company — not on the URL. See scripts/linkedin_match.py.
+    Every candidate is judged on the profile's own text, does it name this
+    person, at this company, not on the URL. See scripts/linkedin_match.py.
 
     ("", "", reason) means nothing was verifiable, which is a real answer
     rather than a failure.
@@ -270,7 +266,7 @@ def main() -> int:
     tavily = KeyPool("Tavily", env_keys("TAVILY_API_KEY"))
 
     if not exa.available and not tavily.available:
-        print("No EXA_API_KEY or TAVILY_API_KEY found. Both are free:\n"
+        print("No EXA_API_KEY or TAVILY_API_KEY found. Get one and put it into .env:\n"
               "  https://exa.ai   https://tavily.com", file=sys.stderr)
         return 1
     print(f"Engines: Exa {len(exa.keys)} key(s), Tavily {len(tavily.keys)} key(s)")
@@ -348,7 +344,7 @@ def main() -> int:
         row["next_action"] = "outreach"
         row["evidence"] = compact_text(
             f"{row.get('evidence', '')} | LinkedIn matched via {payload['source']}, "
-            f"first and last name verified in slug"
+            f"name and employer checked in the profile text"
         )
         hits += 1
 
@@ -361,9 +357,9 @@ def main() -> int:
     print(f"{len(rows)} rows -> {args.output}")
     print(f"  {hits} new profile(s) matched this run")
     print(f"  {total_with_url}/{len(rows)} rows now have a LinkedIn URL")
-    print(f"  {time.time() - started:.0f}s, $0.00")
+    print(f"  {time.time() - started:.0f} seconds")
     if not exa.available and exa.keys:
-        print("  note: Exa keys are spent — Tavily carried this run")
+        print("  note: Exa keys are spent, Tavily carried this run")
     return 0
 
 

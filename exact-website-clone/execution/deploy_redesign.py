@@ -7,10 +7,10 @@ to {slug}.preview.{domain} via GitHub + Coolify auto-deploy.
 
 Usage:
     # Deploy a single site
-    python execution/deploy_redesign.py --slug "delta-vega" --source ".tmp/sites/delta-vega"
+    python execution/deploy_redesign.py --slug "my-site" --source ".tmp/sites/my-site"
 
     # Deploy from a local HTML file
-    python execution/deploy_redesign.py --slug "delta-vega" --html-file ".tmp/html/delta-vega.html"
+    python execution/deploy_redesign.py --slug "my-site" --html-file ".tmp/html/my-site.html"
 
     # Batch deploy from Google Sheet (status=redesign_done)
     python execution/deploy_redesign.py --sheet-url "SHEET_URL"
@@ -37,10 +37,10 @@ sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 load_dotenv()
 
 # Config
-GITHUB_REPO = "Florian1995-ai/will-coates-redesigns"
+GITHUB_REPO = os.getenv("DEPLOY_GITHUB_REPO", "")  # your-name/your-deploy-repo
 DEPLOY_REPO_DIR = ".tmp/deploy-repo"
-PREVIEW_DOMAIN = os.getenv("PREVIEW_DOMAIN", "preview.florianrolke.com")
-COOLIFY_SERVER = "2.24.108.202"
+PREVIEW_DOMAIN = os.getenv("PREVIEW_DOMAIN", "preview.yourdomain.com")
+COOLIFY_SERVER = os.getenv("SERVER_IP", "")
 
 
 # ---------------------------------------------------------------------------
@@ -62,6 +62,7 @@ def slugify(text: str) -> str:
 
 def ensure_repo_cloned():
     """Ensure the deploy repo is cloned locally."""
+    require_deploy_settings()
     repo_path = os.path.abspath(DEPLOY_REPO_DIR)
 
     if os.path.exists(os.path.join(repo_path, ".git")):
@@ -92,8 +93,21 @@ def ensure_repo_cloned():
     return repo_path
 
 
-COOLIFY_APP_UUID = "gs802658ie6n9exhn4ici1dm"
-LANDING_DOMAIN = "client.of.florianrolke.com"
+COOLIFY_APP_UUID = os.getenv("COOLIFY_APP_UUID", "")
+LANDING_DOMAIN = os.getenv("LANDING_DOMAIN", "client.yourdomain.com")
+
+
+def require_deploy_settings():
+    """Stop with a clear message when the deploy settings are missing."""
+    missing = [name for name, value in (
+        ("DEPLOY_GITHUB_REPO", GITHUB_REPO),
+        ("COOLIFY_APP_UUID", COOLIFY_APP_UUID),
+    ) if not value]
+    if missing:
+        raise RuntimeError(
+            "Deploy is not set up. Add to .env: " + ", ".join(missing)
+            + ". You can use the page without deploying: open the HTML file."
+        )
 
 
 def _register_domain_in_coolify(domain: str):
@@ -297,7 +311,7 @@ def setup_wildcard_dns():
     """
     Create a wildcard DNS record in Cloudflare.
 
-    *.preview.florianrolke.com → 2.24.108.202
+    *.{PREVIEW_DOMAIN} -> your server address (SERVER_IP in .env)
 
     This only CREATES records, never deletes. Safe by design.
     """
@@ -306,11 +320,11 @@ def setup_wildcard_dns():
     api_token = os.getenv("CLOUDFLARE_API_TOKEN")
     zone_id = os.getenv("CLOUDFLARE_ZONE_ID")
 
-    if not api_token or not zone_id:
-        print("ERROR: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID must be set in .env")
+    if not api_token or not zone_id or not COOLIFY_SERVER:
+        print("ERROR: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID and SERVER_IP must be set in .env")
         print("  1. Go to dash.cloudflare.com → Profile → API Tokens → Create Token")
-        print("  2. Use 'Edit zone DNS' template, scope to florianrolke.com")
-        print("  3. Get Zone ID from florianrolke.com Overview page (right sidebar)")
+        print("  2. Use 'Edit zone DNS' template, scope to your domain")
+        print("  3. Get the Zone ID from your domain's Overview page (right sidebar)")
         return False
 
     headers = {
@@ -320,7 +334,7 @@ def setup_wildcard_dns():
 
     # Check if wildcard record already exists
     check_url = f"https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records"
-    params = {"type": "A", "name": f"*.preview.florianrolke.com"}
+    params = {"type": "A", "name": f"*.{PREVIEW_DOMAIN}"}
     response = requests.get(check_url, headers=headers, params=params, timeout=30)
 
     if response.status_code != 200:
@@ -329,14 +343,14 @@ def setup_wildcard_dns():
 
     existing = response.json().get("result", [])
     if existing:
-        print(f"  Wildcard DNS already exists: *.preview.florianrolke.com → {existing[0]['content']}")
+        print(f"  Wildcard DNS already exists: *.{PREVIEW_DOMAIN} → {existing[0]['content']}")
         return True
 
     # CREATE the wildcard DNS (never delete - safe by design)
     create_url = f"https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records"
     record_data = {
         "type": "A",
-        "name": f"*.preview",
+        "name": f"*.{PREVIEW_DOMAIN}",
         "content": COOLIFY_SERVER,
         "proxied": False,  # DNS only (gray cloud) - let Coolify handle SSL
         "ttl": 1,  # Auto TTL
@@ -346,7 +360,7 @@ def setup_wildcard_dns():
 
     if response.status_code == 200 and response.json().get("success"):
         record = response.json()["result"]
-        print(f"  Created wildcard DNS: *.preview.florianrolke.com → {COOLIFY_SERVER}")
+        print(f"  Created wildcard DNS: *.{PREVIEW_DOMAIN} → {COOLIFY_SERVER}")
         print(f"  Record ID: {record['id']}")
         return True
     else:

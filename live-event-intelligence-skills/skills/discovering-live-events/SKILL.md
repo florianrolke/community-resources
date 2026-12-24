@@ -16,15 +16,15 @@ description: Find local or niche live events, conferences, expos, forums, conven
 ## Commands
 
 ```powershell
-python scripts/generate_event_queries.py --niche "manufactured housing" --city "Las Vegas" --year 2026 --event-name "MHI 2026 Congress & Expo" --output reports/event-queries.csv
-python scripts/discover_events_serp.py --niche "manufactured housing" --city "Las Vegas" --year 2026 --output data/event-serp-results.csv
-python scripts/normalize_events.py --input data/event-serp-results.csv --output reports/events-normalized.csv
-python scripts/dedupe_events.py --input reports/events-normalized.csv --output reports/events-deduped.csv
+python -m scripts.generate_event_queries --niche "manufactured housing" --city "Las Vegas" --year 2026 --event-name "MHI 2026 Congress & Expo" --output reports/event-queries.csv
+python -m scripts.discover_events_serp --niche "manufactured housing" --city "Las Vegas" --year 2026 --output data/event-serp-results.csv
+python -m scripts.normalize_events --input data/event-serp-results.csv --output reports/events-normalized.csv
+python -m scripts.dedupe_events --input reports/events-normalized.csv --output reports/events-deduped.csv
 ```
 
 ## Free-Tier Fallback (No Paid Apify Subscription)
 
-Third-party Apify actors (`zen-studio/10times-events-scraper`, `santamaria-automations/eventbrite-scraper`, `scraperlink/google-search-results-serp-scraper`) return **403 on free-tier Apify accounts** — they require a paid subscription.
+Third-party Apify actors (`zen-studio/10times-events-scraper`, `santamaria-automations/eventbrite-scraper`, `scraperlink/google-search-results-serp-scraper`) return **403 on free-tier Apify accounts**, they require a paid subscription.
 
 **Check account tier first:**
 ```powershell
@@ -64,7 +64,7 @@ If prior research is pasted as training context, read `references/outcome-first-
 Add ranking after dedupe:
 
 ```powershell
-python scripts/rank_opportunities.py --input reports/events-deduped.csv --output reports/events-ranked.csv
+python -m scripts.rank_opportunities --input reports/events-deduped.csv --output reports/events-ranked.csv
 ```
 
 Capture online summits, webinars, magazines, newsletters, member directories, and official publications when they create access to the ICP.
@@ -74,8 +74,8 @@ Capture online summits, webinars, magazines, newsletters, member directories, an
 For local/regional/national association research, use `--association-levels` with any of: `local`, `regional`, `national`.
 
 ```powershell
-python scripts/generate_event_queries.py --niche "family law" --city "Chicago" --state IL --year 2026 --association-levels local regional national --output reports/family-law-association-queries.csv
-python scripts/discover_events_serp.py --niche "family law" --city "Chicago" --state IL --year 2026 --association-levels local regional national --output data/family-law-association-serp.csv
+python -m scripts.generate_event_queries --niche "family law" --city "Chicago" --state IL --year 2026 --association-levels local regional national --output reports/family-law-association-queries.csv
+python -m scripts.discover_events_serp --niche "family law" --city "Chicago" --state IL --year 2026 --association-levels local regional national --output data/family-law-association-serp.csv
 ```
 
 Use this mode to find bar sections, state associations, chapters, committees, CLEs, annual meetings, webinars, sponsor pages, exhibitor lists, and recurring lunches/breakfasts.

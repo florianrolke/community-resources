@@ -457,7 +457,7 @@ def animate_hero_image(
         proc = subprocess.run(deploy_cmd, capture_output=True, text=True, timeout=300,
                               encoding='utf-8', errors='replace')
         if proc.returncode == 0:
-            print(f"  Deployed to: {slug}-animated.preview.florianrolke.com")
+            print(f"  Deployed to: {slug}-animated.{os.getenv('PREVIEW_DOMAIN', 'preview.yourdomain.com')}")
         else:
             print(f"  Deploy failed: {proc.stderr[:500]}")
 

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-Build a client-facing prospect binder from conference roster CSVs.
+Build the table version of the contact binder, for long lists.
+
+For one page with a card per person use scripts/build_binder.py. Both read the
+same config.
 
 Why a binder and not a spreadsheet
 ----------------------------------
-A CSV is a file you attach. A binder is a link you send — it opens on a phone,
+A CSV is a file you attach. A binder is a link you send, it opens on a phone,
 it looks like you spent money on it, and it gets forwarded to the person who
 actually signs. Same data, completely different reception.
 
@@ -12,7 +15,7 @@ What it produces
 ----------------
   index.html        full-screen splash over a photo of the host city, then the
                     binder: live consoles first, reference lists below
-  <section>.html    for a console: a working outreach desk — per-row "Create
+  <section>.html    for a console: a working outreach desk, per-row "Create
                     Gmail Draft" and "Copy Msg + Open LinkedIn"
                     for a list: searchable, sortable, filterable table
 
@@ -23,7 +26,7 @@ Usage
     python -X utf8 -m scripts.build_event_binder \\
         --config data/example-binder.json --outdir dist/example
 
-See the README for the config shape and the pitch templates.
+See docs/configuring.md for the config and the pitch templates.
 """
 
 from __future__ import annotations
@@ -43,7 +46,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '&family=Lato:wght@300;400;700&family=Overpass:wght@300;400;500;600'
          '&display=swap" rel="stylesheet">')
 
-# Delta Vega palette. Cream paper, navy, one gold accent, Cinzel display serif
+# Cream paper, navy, one gold accent, Cinzel display serif
 # over Lato. Deliberately an editorial document, not a dashboard.
 BASE = """
 :root{--brand:#1b3a5c;--dark:#0f2640;--accent:#c5985e;--accent-l:#d4ab73;
@@ -60,7 +63,7 @@ h2{font-family:'Cinzel',Georgia,serif;font-weight:600;letter-spacing:.06em;color
 
 SPLASH = """
 /* Full-screen splash. The photo of the host city is the entire first
-   impression — the binder only appears once they choose to enter. */
+   impression, the binder only appears once they choose to enter. */
 #dvHero{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;
         justify-content:center;text-align:center;overflow:hidden;transition:opacity .7s ease}
 #dvHero .bg{position:absolute;inset:0;background-size:cover;background-position:center}
@@ -175,7 +178,7 @@ tbody tr:hover td{background:#fbfaf7}
 .pvbox{display:none;background:var(--cream);border:1px solid var(--line);padding:11px 13px;
    margin-top:7px;font-size:12px;line-height:1.6;white-space:pre-wrap;max-width:560px}
 .foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}
-@media(max-width:680px){th{position:static}.filters{position:static}}
+@media(max-width:680px){th{position:static}.filters{position:static}table{display:block;overflow-x:auto}}
 """
 
 
@@ -185,13 +188,18 @@ def esc(v) -> str:
 
 def jesc(v) -> str:
     """Safe inside a <script> JSON blob."""
-    return json.dumps(str(v or ""))
+    return script_json(str(v or ""))
+
+
+def script_json(value) -> str:
+    """JSON for a <script> block. "<" is escaped so scraped text cannot close the tag."""
+    return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c")
 
 
 def badge(conf: str) -> str:
     c = (conf or "").lower()
     cls = {"confirmed": "b-grn", "probable": "b-amb"}.get(c, "b-gry")
-    return f'<span class="badge {cls}">{esc(c or "unknown")}</span>' if c else '<span class="mut">—</span>'
+    return f'<span class="badge {cls}">{esc(c or "unknown")}</span>' if c else '<span class="mut">-</span>'
 
 
 def build_console(section, rows, cfg, outdir) -> dict:
@@ -200,7 +208,7 @@ def build_console(section, rows, cfg, outdir) -> dict:
     message per row, pre-filled from the pitch templates.
 
     Nothing sends automatically. Every button opens a draft the user reviews
-    first — outreach that goes out unread is how a domain gets burned.
+    first, outreach that goes out unread is how a domain gets burned.
     """
     pitches = cfg.get("pitches", {})
     default_pitch = section.get("pitch") or "default"
@@ -221,6 +229,8 @@ def build_console(section, rows, cfg, outdir) -> dict:
             "conf": (r.get("confidence") or "").lower(),
             "role": r.get("role_type", ""),
             "pitch": r.get("pitch") or default_pitch,
+            "subject": r.get("subject", ""),
+            "message": r.get("message", ""),
         })
 
     # Reachable rows first. A console opens on whatever is at the top, and a
@@ -241,7 +251,7 @@ def build_console(section, rows, cfg, outdir) -> dict:
 
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>{esc(cfg['title'])} — {esc(section['label'])}</title>{FONTS}
+<title>{esc(cfg['title'])}: {esc(section['label'])}</title>{FONTS}
 <style>{TABLE_CSS}</style></head><body>
 <div class="bar">
   <div><div class="eyebrow">{esc(cfg.get('subtitle','Conference Prospect Binder'))}</div>
@@ -266,12 +276,12 @@ def build_console(section, rows, cfg, outdir) -> dict:
   <th>#</th><th>Name</th><th>Title</th><th>Company</th><th>Contact</th><th>Confidence</th><th>Actions</th>
 </tr></thead><tbody id="tb"></tbody></table>
 <div class="foot">{len(data)} rows &middot; {n_email} with an email &middot; {n_li} with a LinkedIn profile.
-Nothing sends automatically — every button opens a draft you review first.</div>
+Nothing is sent from this page. Every button opens a draft that you read first.</div>
 </div>
 <script>
-const ROWS = {json.dumps(data, ensure_ascii=False)};
-const PITCHES = {json.dumps(pitches, ensure_ascii=False)};
-const SENDER = {json.dumps(sender, ensure_ascii=False)};
+const ROWS = {script_json(data)};
+const PITCHES = {script_json(pitches)};
+const SENDER = {script_json(sender)};
 const EVENT = {jesc(cfg.get('title',''))};
 const DATES = {jesc(cfg.get('event_dates',''))};
 const CITY  = {jesc(cfg.get('city',''))};
@@ -288,7 +298,13 @@ function fill(tpl, r){{
     .replace(/\\{{sender\\}}/g, SENDER.name || "")
     .replace(/\\{{signature\\}}/g, SENDER.signature || "");
 }}
-function pitchFor(r){{ return PITCHES[r.pitch] || PITCHES["default"] || {{subject:"",body:"",linkedin:""}}; }}
+function pitchFor(r){{
+  const p = PITCHES[r.pitch] || PITCHES["default"] || {{subject:"",body:"",linkedin:""}};
+  return {{subject: r.subject || p.subject, body: r.message || p.body, linkedin: p.linkedin}};   // a row's own message wins
+}}
+// Everything on this page comes from websites, so it is treated as text, never as code.
+function h(s){{ return String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"); }}
+function web(u){{ return /^https?:\\/\\//i.test(u || "") ? u : ""; }}
 
 function createDraft(id, btn){{
   const r = ROWS[id], p = pitchFor(r);
@@ -316,17 +332,17 @@ function preview(id, el){{
 
 function contactCell(r){{
   let out = "";
-  if(r.email) out += '<div>' + r.email + '</div>';
-  if(r.linkedin) out += '<div><a href="' + r.linkedin + '" target="_blank" rel="noopener">'
-     + r.linkedin.replace(/^https?:\\/\\/(www\\.)?/,"").replace(/\\/$/,"").slice(0,34) + ' \\u2197</a></div>';
-  if(r.website) out += '<div class="mut"><a href="' + r.website + '" target="_blank" rel="noopener">'
-     + r.website.replace(/^https?:\\/\\/(www\\.)?/,"").replace(/\\/$/,"").slice(0,30) + ' \\u2197</a></div>';
-  return out || '<span class="mut">\\u2014</span>';
+  if(r.email) out += '<div>' + h(r.email) + '</div>';
+  if(web(r.linkedin)) out += '<div><a href="' + h(r.linkedin) + '" target="_blank" rel="noopener">'
+     + h(r.linkedin.replace(/^https?:\\/\\/(www\\.)?/,"").replace(/\\/$/,"").slice(0,34)) + ' \\u2197</a></div>';
+  if(web(r.website)) out += '<div class="mut"><a href="' + h(r.website) + '" target="_blank" rel="noopener">'
+     + h(r.website.replace(/^https?:\\/\\/(www\\.)?/,"").replace(/\\/$/,"").slice(0,30)) + ' \\u2197</a></div>';
+  return out || '<span class="mut">-</span>';
 }}
 function badgeFor(c){{
-  if(!c) return '<span class="mut">\\u2014</span>';
+  if(!c) return '<span class="mut">-</span>';
   const cls = c==="confirmed" ? "b-grn" : (c==="probable" ? "b-amb" : "b-gry");
-  return '<span class="badge '+cls+'">'+c+'</span>';
+  return '<span class="badge '+cls+'">'+h(c)+'</span>';
 }}
 function render(){{
   const q  = (document.getElementById("q").value||"").toLowerCase();
@@ -345,13 +361,13 @@ function render(){{
     const draft = r.email
       ? '<button class="btn pri" onclick="createDraft('+r.id+',this)">Create Gmail Draft</button>'
       : '<span class="btn disabled">No email</span>';
-    const li = r.linkedin
+    const li = web(r.linkedin)
       ? '<button class="btn li" onclick="openLinkedIn('+r.id+')">Copy Msg + Open LinkedIn</button>'
       : '<span class="btn disabled">No LinkedIn</span>';
     out += '<tr><td class="mut">'+(r.id+1)+'</td>'
-      + '<td class="org">'+(r.name||'<span class="mut">\\u2014</span>')+'</td>'
-      + '<td class="mut">'+(r.title||'')+'</td>'
-      + '<td>'+(r.org||'')+'</td>'
+      + '<td class="org">'+(h(r.name)||'<span class="mut">-</span>')+'</td>'
+      + '<td class="mut">'+h(r.title)+'</td>'
+      + '<td>'+h(r.org)+'</td>'
       + '<td>'+contactCell(r)+'</td>'
       + '<td>'+badgeFor(r.conf)+'</td>'
       + '<td>'+draft+li
@@ -401,7 +417,7 @@ def build_list(section, rows, cfg, outdir) -> dict:
             elif c == "source" and v.startswith("http"):
                 cell = f'<a href="{esc(v)}" target="_blank" rel="noopener">page &#8599;</a>'
             elif not v:
-                cell = '<span class="mut">&mdash;</span>'
+                cell = '<span class="mut">-</span>'
             else:
                 cell = esc(v[:160])
             klass = ' class="org"' if i == 0 and c in ("person_name", "organization") else ""
@@ -414,7 +430,7 @@ def build_list(section, rows, cfg, outdir) -> dict:
 
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>{esc(cfg['title'])} — {esc(section['label'])}</title>{FONTS}
+<title>{esc(cfg['title'])}: {esc(section['label'])}</title>{FONTS}
 <style>{TABLE_CSS}</style></head><body>
 <div class="bar">
   <div><div class="eyebrow">{esc(cfg.get('subtitle','Conference Prospect Binder'))}</div>
@@ -461,7 +477,7 @@ def main() -> int:
     ap.add_argument("--outdir", required=True)
     args = ap.parse_args()
 
-    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
@@ -528,16 +544,17 @@ def main() -> int:
 
     # Copy the hero into the output so the binder is a self-contained folder.
     # Without this the splash renders transparent and the whole first
-    # impression is missing — with no error to tell you why.
+    # impression is missing, with no error to tell you why.
     hero = cfg.get("hero_image", "")
     if hero and not hero.startswith(("http://", "https://", "data:")):
         src = Path(hero)
         if src.exists():
-            dest = outdir / hero
+            dest = outdir / "assets" / src.name  # also for a photo outside this folder
+            hero = f"assets/{src.name}"
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, dest)
         else:
-            print(f"  WARNING: hero image not found at {src} — the splash will be blank")
+            print(f"  WARNING: hero image not found at {src}, the splash will be blank")
 
     where = " &middot; ".join(esc(x) for x in
                              [cfg.get("event_dates"), cfg.get("venue"), cfg.get("city")] if x)
@@ -547,7 +564,7 @@ def main() -> int:
 
     index = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>{esc(cfg['title'])} — {esc(cfg.get('subtitle','Prospect Binder'))}</title>{FONTS}
+<title>{esc(cfg['title'])}: {esc(cfg.get('subtitle','Prospect Binder'))}</title>{FONTS}
 <style>{INDEX_CSS}</style></head><body>
 
 <div id="dvHero">

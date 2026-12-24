@@ -11,5 +11,5 @@ def test_offline_report_pipeline():
     report = generate_report(events, contacts, "MHI Fixture Report")
     assert "# MHI Fixture Report" in report
     assert "MHI 2026 Congress & Expo" in report
-    assert "Nikki Greenberg" in report
-    assert "Thomas Casparian" in report
+    assert "Jordan Testwell" in report
+    assert "Taylor Nomatch" in report

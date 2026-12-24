@@ -1,0 +1,153 @@
+/* blog-style.css
+   Gold and paper article style for long blog posts.
+   Everything is scoped to the class "gb", so it does not touch the rest of your site.
+   Put class="gb" on the element that holds your article. See examples/after.html.
+
+   To use your own colors, change the variables below. Nothing else has to change,
+   except the two drawings in assets/, which carry their own colors. */
+
+/* Fonts: Spectral, SIL Open Font License, see fonts/OFL.txt.
+   Without these files the page falls back to Georgia. */
+@font-face{font-family:"Spectral";font-style:normal;font-weight:300;font-display:swap;src:url("fonts/spectral-300.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:italic;font-weight:300;font-display:swap;src:url("fonts/spectral-300-italic.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/spectral-400.woff2") format("woff2")}
+@font-face{font-family:"Spectral";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/spectral-600.woff2") format("woff2")}
+
+:root{
+  --gb-paper:#f5f0e7;        /* page background */
+  --gb-head:#fdfaf3;         /* site header background */
+  --gb-soft:#efe8da;         /* answer box */
+  --gb-card:#faf6ee;         /* recognition box, tables */
+  --gb-ink:#221a11;          /* text, headlines, dark band */
+  --gb-muted:#5a4c3c;        /* captions, author line, FAQ answers */
+  --gb-accent:#7a5320;       /* links, labels, buttons, left lines */
+  --gb-accent-dark:#5f3f16;  /* button on hover */
+  --gb-on-dark:#f2ece1;      /* text on the dark band */
+  --gb-gold-on-dark:#dcb96f; /* links on the dark band */
+  --gb-line:rgba(34,26,17,.14);
+  /* The gold line. For lines and drawings only, never for text. */
+  --gb-gold:linear-gradient(90deg,#c59a35,#f3dc94 18%,#d4a941 36%,#f7e3a0 55%,#c9a03a 72%,#f0d98f 88%,#c59a35);
+  --gb-measure:800px;        /* reading width. 640px gives about 70 characters per line */
+  --gb-side:240px;           /* "On this page" list */
+  --gb-gap:65px;             /* space between the two */
+  --gb-serif:"Spectral",Georgia,"Times New Roman",serif;
+  --gb-sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+
+/* ---------- Base ---------- */
+.gb,.gb *,.gb *::before,.gb *::after{box-sizing:border-box}
+.gb{background:var(--gb-paper);color:var(--gb-ink);font-family:var(--gb-serif);font-weight:300;font-size:18px;line-height:1.75}
+.gb a{color:var(--gb-accent);text-decoration:underline;text-underline-offset:3px}
+.gb a:hover{color:var(--gb-accent-dark)}
+.gb a:focus-visible{outline:2px solid var(--gb-accent);outline-offset:3px}
+.gb strong{font-weight:600}
+.gb img{max-width:100%;height:auto}
+
+/* ---------- Site header (optional) ---------- */
+.gb-site-header{position:sticky;top:0;z-index:50;background:var(--gb-head)}
+.gb-site-header::after,.gb-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gb-gold);z-index:2}
+.gb-site-header-in{box-sizing:border-box;max-width:1220px;min-height:84px;margin:0 auto;padding:12px 30px;display:flex;align-items:center;justify-content:space-between;gap:10px 28px;flex-wrap:wrap}
+.gb-site-name{font:400 23px/1.1 var(--gb-serif);color:var(--gb-ink);text-decoration:none}
+.gb-site-name span{color:var(--gb-accent)}
+.gb-site-header nav{display:flex;flex-wrap:wrap;gap:6px 26px}
+.gb-site-header nav a{font:400 14px/1.6 var(--gb-sans);color:var(--gb-muted);text-decoration:none}
+.gb-site-header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* ---------- Headline area with gold lines ---------- */
+.gb-hero{position:relative;overflow:hidden}
+.gb-hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:84%;max-height:280px;pointer-events:none;
+  background:url("assets/ridge-lines.svg") right bottom/auto 100% no-repeat;
+  -webkit-mask-image:linear-gradient(to right,transparent 30%,#000 72%);mask-image:linear-gradient(to right,transparent 30%,#000 72%)}
+.gb-hero-in{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:46px 30px 110px}
+.gb-hero-in>*{max-width:var(--gb-measure)}
+.gb-crumbs{font:400 12px/1.5 var(--gb-sans);color:var(--gb-muted);margin:0 0 22px}
+.gb .gb-crumbs a{color:inherit}
+.gb h1{font:400 clamp(34px,3.8vw,51px)/1.14 var(--gb-serif);letter-spacing:-.02em;color:var(--gb-ink);margin:0 0 16px}
+.gb-meta{font:400 12.5px/1.5 var(--gb-sans);color:var(--gb-muted);margin:0}
+
+/* ---------- Two columns: article and "On this page" ---------- */
+.gb-layout{max-width:1220px;margin:0 auto;padding:40px 30px 60px;display:grid;grid-template-columns:minmax(0,var(--gb-measure)) var(--gb-side);column-gap:var(--gb-gap);align-items:start}
+.gb-article{grid-column:1;grid-row:1;min-width:0}
+.gb-toc{grid-column:2;grid-row:1;position:sticky;top:112px;max-height:calc(100vh - 140px);overflow:auto;font:400 13px/1.45 var(--gb-sans)}
+.gb-toc p{font:600 12px/1.5 var(--gb-sans);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+.gb-toc ul{list-style:none;margin:0;padding:0}
+.gb-toc li{margin:12px 0}
+.gb .gb-toc a{color:inherit;text-decoration:none}
+.gb .gb-toc a:hover{text-decoration:underline;text-underline-offset:4px}
+/* One column, no side list: <div class="gb-layout gb-single"> */
+.gb-single{display:block;max-width:calc(var(--gb-measure) + 60px)}
+
+/* ---------- Text ---------- */
+.gb-article h2{font:400 30px/1.3 var(--gb-serif);letter-spacing:-.01em;color:var(--gb-ink);margin:46px 0 18px;scroll-margin-top:110px}
+.gb-article h3{font:400 21px/1.4 var(--gb-serif);color:var(--gb-ink);margin:28px 0 10px}
+.gb-article p{margin:18px 0}
+.gb-article li{margin-bottom:8px}
+/* The small gold ridge above each section headline and above the side list */
+.gb-article h2::before,.gb-toc::before{content:"";display:block;width:64px;height:16px;margin:0 0 14px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='16' viewBox='0 0 64 16'><linearGradient id='g' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='%23a47a1e'/><stop offset='.35' stop-color='%23f3d98a'/><stop offset='.6' stop-color='%23b8892a'/><stop offset='1' stop-color='%23e8c871'/></linearGradient><path d='M1 14 L10 9 16 11 24 4 30 7 38 1 45 6 52 3 63 12' fill='none' stroke='url(%23g)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat left center}
+
+/* ---------- Answer box ---------- */
+.gb-answer{background:var(--gb-soft);border-left:3px solid var(--gb-accent);padding:24px 27px;margin:0 0 30px}
+.gb-answer p{font-size:18.5px;line-height:1.75;margin:0}
+.gb-answer .gb-label{font:600 11.5px/1.4 var(--gb-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gb-accent);margin:0 0 8px}
+
+/* ---------- Recognition box: sentences the reader would say ---------- */
+.gb-recognize{background:var(--gb-card);border:1px solid var(--gb-line);border-left:3px solid var(--gb-accent);border-radius:3px;padding:22px 27px;margin:0 0 30px}
+.gb-recognize p{margin:0 0 8px}
+.gb-recognize p:last-child{margin:0}
+.gb-recognize ul{margin:6px 0 14px;padding-left:19px}
+.gb-recognize li{font-style:italic;margin-bottom:6px}
+.gb .gb-button{display:inline-block;background:var(--gb-accent);color:var(--gb-paper);font-weight:600;line-height:1.45;text-decoration:none;padding:11px 17px;border-radius:2px}
+.gb .gb-button:hover{background:var(--gb-accent-dark);color:var(--gb-paper)}
+
+/* ---------- Quiet note, for example "About this page" ---------- */
+.gb-note{border-left:3px solid var(--gb-accent);background:rgba(122,83,32,.04);padding:14px 19px;margin:0 0 28px}
+.gb-note p{font-size:17px;line-height:1.62;margin:0}
+
+/* ---------- Tables ---------- */
+.gb-table{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--gb-line);border-radius:3px;background:var(--gb-card);margin:26px 0}
+.gb-table:focus-visible{outline:2px solid var(--gb-accent);outline-offset:2px}
+.gb-table table{width:100%;min-width:544px;border-collapse:collapse;margin:0;font:400 15px/1.6 var(--gb-sans)}
+.gb-table th,.gb-table td{border:0;border-bottom:1px solid var(--gb-line);padding:14px 16px;text-align:left;vertical-align:top}
+.gb-table th{background:var(--gb-soft);font-weight:700}
+.gb-table tr:last-child td{border-bottom:0}
+
+/* ---------- Pictures ---------- */
+.gb-photo{margin:34px 0}
+.gb-photo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;padding:0 14px;border-style:solid;border-width:0 1.5px;
+  border-image:linear-gradient(180deg,#c59a35,#f7e3a0 30%,#c9a03a 55%,#f0d98f 80%,#b88a2a) 1}
+.gb-photo figcaption{font:400 12px/1.5 var(--gb-sans);color:var(--gb-muted);padding-top:8px}
+
+/* ---------- Dark band with the golden banner. Once per article. ---------- */
+.gb-band{background:var(--gb-ink);color:var(--gb-on-dark);border-radius:3px;padding:6px 32px 18px;margin:40px 0;overflow:hidden}
+.gb-band h2{color:#faf6ee;margin-top:30px}
+.gb-band h2::before{display:none}
+.gb .gb-band a{color:var(--gb-gold-on-dark)}
+.gb-banner{margin:54px -32px 0;line-height:0}
+.gb-banner svg,.gb-banner img{display:block;width:100%;height:auto}
+
+/* ---------- FAQ and related links ---------- */
+.gb-faq{margin-top:50px}
+.gb-faq-item{background:var(--gb-gold) top/100% 1px no-repeat;padding:18px 0 6px}
+.gb-faq-item h3{font:600 17px/1.45 var(--gb-sans);margin:0 0 8px}
+.gb-faq-item p{font-size:16.5px;line-height:1.7;color:var(--gb-muted);margin:0 0 12px}
+.gb-related{background:var(--gb-gold) top/100% 1px no-repeat;padding:24px 0 0;margin-top:42px}
+.gb-related h2{font-size:26px;margin:0 0 12px}
+.gb-related h2::before{display:none}
+.gb-related li{font-size:16px}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width:1040px){
+  .gb-hero-in{padding:28px 18px 84px}
+  .gb-hero::before{height:50%}
+  .gb-layout{grid-template-columns:minmax(0,1fr);padding:28px 18px 40px}
+  .gb-toc{display:none}
+}
+@media (max-width:560px){
+  .gb-site-header{position:static}
+  .gb-site-header::after{display:none}
+  .gb-site-header{border-bottom:1px solid #d4a941}
+  .gb-site-header-in{padding:12px 18px;min-height:0}
+  .gb-answer,.gb-recognize{padding-left:20px;padding-right:20px}
+  .gb-band{padding-left:20px;padding-right:20px}
+  .gb-banner{margin-left:-20px;margin-right:-20px}
+}

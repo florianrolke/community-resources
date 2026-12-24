@@ -16,7 +16,7 @@ description: Find professional associations, trade groups, societies, chambers, 
 ## Commands
 
 ```powershell
-python scripts/discover_associations.py --niche "HVAC contractors" --city "Houston" --state TX --year 2026 --output reports/houston-hvac-associations.csv
+python -m scripts.discover_associations --niche "HVAC contractors" --city "Houston" --state TX --year 2026 --output reports/houston-hvac-associations.csv
 ```
 
 ## Guardrails
@@ -33,7 +33,7 @@ Treat associations as relationship maps. Prioritize executive directors, event m
 Rank association opportunities with:
 
 ```powershell
-python scripts/rank_opportunities.py --input reports/associations.csv --output reports/associations-ranked.csv
+python -m scripts.rank_opportunities --input reports/associations.csv --output reports/associations-ranked.csv
 ```
 
 ## Association-Level Query Mode
@@ -41,7 +41,7 @@ python scripts/rank_opportunities.py --input reports/associations.csv --output r
 When the user asks for local, regional, or national association events, generate queries with:
 
 ```powershell
-python scripts/generate_event_queries.py --niche "family law" --city "Chicago" --state IL --year 2026 --association-levels local regional national --output reports/association-event-queries.csv
+python -m scripts.generate_event_queries --niche "family law" --city "Chicago" --state IL --year 2026 --association-levels local regional national --output reports/association-event-queries.csv
 ```
 
 Local examples: city bar sections, county bar committees, lunches, breakfast meetings, Zoom/CLE sessions.

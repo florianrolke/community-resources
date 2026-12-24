@@ -9,7 +9,7 @@
 Useful commands:
 
 ```powershell
-python scripts/generate_event_queries.py --niche "manufactured housing" --city "Las Vegas" --year 2026 --event-name "MHI 2026 Congress & Expo"
-python scripts/run_apify_event_actor.py --actor 10times --payload-json tests/fixtures/apify_10times_payload.json --dry-run
+python -m scripts.generate_event_queries --niche "manufactured housing" --city "Las Vegas" --year 2026 --event-name "MHI 2026 Congress & Expo"
+python -m scripts.run_apify_event_actor --actor 10times --payload-json tests/fixtures/apify_10times_payload.json --dry-run
 pytest
 ```

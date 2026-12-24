@@ -1,0 +1,198 @@
+{
+  "title": "A quote on the table",
+  "highlight": "the next day",
+  "subtitle": "Your prices, your wording, your last look. Without the nine days in between.",
+  "prepared_for": "Dana Sampleton and Alex, Example Timber Homes",
+  "date": "March 4, 2027",
+  "header": {
+    "type": "video",
+    "folder": "../../story-telling-header/examples/proposal/dist/assets/hero",
+    "credit": "AI-made video",
+    "scenes": [
+      {
+        "headline": "Riley knows the prices.",
+        "highlight": "Now your team does too.",
+        "text": "One page of rules instead of one large spreadsheet."
+      },
+      {
+        "headline": "60 families came",
+        "highlight": "to your open house.",
+        "text": "This year each of them gets an answer on Monday."
+      },
+      {
+        "headline": "And you take",
+        "highlight": "a free Friday.",
+        "text": "The first one since you opened the second hall."
+      }
+    ]
+  },
+  "facts": [
+    {
+      "value": "6 weeks",
+      "label": "from start to finish"
+    },
+    {
+      "value": "1 day",
+      "label": "from request to quote, our goal"
+    },
+    {
+      "value": "$14,500",
+      "label": "for the whole project"
+    },
+    {
+      "value": "June 12",
+      "label": "your open house"
+    }
+  ],
+  "opening": "You build homes that people live in for fifty years. The first thing they receive from you should not arrive after two other builders have already answered. This project puts what Riley knows into a tool your whole team can use, so that a quote is ready the next day and you still read it before it goes.",
+  "you_said": [
+    {
+      "quote": "It takes us nine days to send a quote, and by then people have talked to two other builders.",
+      "meaning": "Speed is the problem. Your homes and your prices are not."
+    },
+    {
+      "quote": "If Riley is sick, we don't quote.",
+      "meaning": "One spreadsheet and one person carry the sales of 42 people."
+    },
+    {
+      "quote": "We bought software two years ago. Nobody opens it.",
+      "meaning": "So we begin with your own spreadsheet and your own quote template. Nobody has to learn a new program."
+    },
+    {
+      "quote": "I haven't had a free Friday since we opened the second hall.",
+      "meaning": "This is the reason that matters to me most."
+    }
+  ],
+  "you_said_note": "If I got something wrong, tell me. I would rather correct this page than build the wrong thing.",
+  "why_now": [
+    "Your open house is on June 12. Last year 60 families came. If we start on April 19, the new quotes run two weeks before that day, and every family can have an answer while they still remember the smell of the wood.",
+    "Last year about 160 requests came in and 118 quotes went out. So about 40 families never got a price from you."
+  ],
+  "compare": [
+    {
+      "label": "Today",
+      "value": 9,
+      "text": "9 days"
+    },
+    {
+      "label": "Our goal",
+      "value": 1,
+      "text": "1 day",
+      "good": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "A request comes in",
+      "text": "The wishes of the family are sorted into your own list: size, wood, roof, windows, site."
+    },
+    {
+      "name": "The first version is calculated",
+      "text": "With your prices and Riley's rules. When something is missing or unusual, the tool asks instead of guessing."
+    },
+    {
+      "name": "You read it",
+      "text": "Nothing leaves the house without your yes. You change what you want, then you send it."
+    }
+  ],
+  "deliverables": [
+    {
+      "name": "Riley's rules, written down",
+      "text": "Every price and every exception from the spreadsheet, in plain sentences that others can follow.",
+      "so_that": "So that a sick day does not stop your quotes."
+    },
+    {
+      "name": "The quote assistant",
+      "text": "Makes the first version of a quote from a request, in your own template.",
+      "so_that": "So that a quote can go out the next day."
+    },
+    {
+      "name": "A closed system",
+      "text": "Runs on your own server. Only the people you name can open it.",
+      "so_that": "So that your prices stay with you."
+    },
+    {
+      "name": "Training on real requests",
+      "text": "Your three estimators work through ten current requests with me.",
+      "so_that": "So that this tool is opened every day."
+    }
+  ],
+  "not_included": "The connection to your accounting program is not part of this project. We can talk about it when the quotes run well.",
+  "timeline": [
+    {
+      "when": "Weeks 1 and 2, from April 19",
+      "what": "Write down the rules",
+      "result": "At the end of week two you see the first quote made from a real request."
+    },
+    {
+      "when": "Weeks 3 and 4",
+      "what": "Build and compare",
+      "result": "The assistant and your team quote the same requests. We look at every difference."
+    },
+    {
+      "when": "Weeks 5 and 6, until May 28",
+      "what": "Work with it",
+      "result": "Your team uses it every day. I sit beside them."
+    },
+    {
+      "when": "June 12",
+      "what": "Open house",
+      "result": "Families leave with a date for their quote: Monday."
+    }
+  ],
+  "your_part": [
+    "One call of 30 minutes a week with you.",
+    "Two hours a week with Riley in the first three weeks. Without Riley this does not work.",
+    "Your spreadsheet, your quote template and ten old requests before we start."
+  ],
+  "investment": {
+    "intro": "The amounts are the ones we spoke about on March 2.",
+    "options": [
+      {
+        "name": "The whole project",
+        "price": "$14,500",
+        "per": "$7,250 at the start, $7,250 at the end",
+        "main": true,
+        "includes": [
+          "Everything under \"What you get\"",
+          "Six weeks of work",
+          "A call every week"
+        ]
+      },
+      {
+        "name": "Support afterwards",
+        "price": "$450",
+        "per": "a month, stop in any month",
+        "includes": [
+          "New prices and new rules",
+          "Help when something looks wrong",
+          "Starts only if you want it"
+        ]
+      }
+    ]
+  },
+  "fair_exit": "After week two you have seen a real quote. If you do not want to go on, you keep everything we have made up to that point and you do not pay the second half.",
+  "success": [
+    "On most days a request from Tuesday has its quote on Wednesday.",
+    "Riley goes on vacation, and the quotes go out.",
+    "You take a Friday off in June."
+  ],
+  "honest_note": "Unusual homes will still take longer. In the first weeks the tool will ask many questions. That is a good sign, because then it does not guess.",
+  "next_step": {
+    "title": "Shall we start on April 19?",
+    "text": "Answer with \"Yes, let's start\" and I will send you the short list of files I need. Please read this page together with Alex. I am happy to answer questions with both of you on the call.",
+    "button": "Yes, let's start",
+    "email": "sam.ellery@example.com",
+    "subject": "Yes, let's start on April 19"
+  },
+  "ps": "P.S. You said that nobody opens the software you bought two years ago. I do not think that was your team's fault. It did not know how you build. This one starts with what Riley knows.",
+  "signature": {
+    "name": "Sam Ellery",
+    "company": "Example Studio",
+    "contact": "sam.ellery@example.com"
+  },
+  "calculated": {
+    "$7,250": "half of $14,500"
+  },
+  "footer": "Example proposal. Every person, company and number on this page is invented."
+}

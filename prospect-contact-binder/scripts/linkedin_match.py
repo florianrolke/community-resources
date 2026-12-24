@@ -5,13 +5,13 @@ Decide whether a LinkedIn search result is really the person you asked for.
 Why this file exists
 --------------------
 The obvious way to check a match is to read the URL: does
-`linkedin.com/in/adam-morgan` contain "adam" and "morgan"? It is cheap, it
+`linkedin.com/in/alex-sampleton` contain "alex" and "sampleton"? It is cheap, it
 needs no extra API call, and it is wrong in both directions.
 
-    Searching "Adam Morgan" at Twilio:
-      linkedin.com/in/adam-morgan-28227a420   slug says adam + morgan  -> ACCEPTED, wrong person
-      linkedin.com/in/admo3                   slug says neither        -> REJECTED, right person
-                                              (profile reads "VP of Brand at Twilio")
+    Searching "Alex Sampleton" at Example Robotics (invented):
+      .../in/alex-sampleton-00000   slug says alex + sampleton  -> ACCEPTED, wrong person
+      .../in/asamp3                 slug says neither           -> REJECTED, right person
+                                              (profile reads "VP of Brand at Example Robotics")
 
 Both failures come from the same mistake: the slug is a vanity handle the
 person picked, not a fact about their employment. Half of senior people have
@@ -30,11 +30,11 @@ Where the slug does still help
 ------------------------------
 A LinkedIn post URL embeds its author's handle:
 
-    linkedin.com/posts/admo3_because-project-hail-mary-...
-                       ^^^^^ the author
+    .../posts/asamp3_our-new-warehouse-robot-...
+              ^^^^^^ the author
 
-So a post that confirms "Adam Morgan, VP of Brand at Twilio" hands you the
-canonical profile URL for free — which is exactly how you find the people
+So a post that confirms "Alex Sampleton, VP of Brand at Example Robotics" hands you the
+canonical profile URL for free, which is exactly how you find the people
 whose handles you could never have guessed.
 """
 
@@ -45,15 +45,15 @@ import re
 PROFILE_RE = re.compile(r"linkedin\.com/in/([A-Za-z0-9\-_%]+)", re.I)
 POST_RE = re.compile(r"linkedin\.com/posts/([A-Za-z0-9\-_%]+?)_", re.I)
 
-# Stripped from a person's name before matching. "Cara McNulty, DPA" is
-# Cara McNulty; nobody's surname is "DPA".
+# Stripped from a person's name before matching. "Casey Sampleton, DPA" is
+# Casey Sampleton; nobody's surname is "DPA".
 CREDENTIALS_RE = re.compile(
     r"\b(PhD|MD|MBA|MPH|MSW|LCSW|RN|DO|PsyD|FAAP|DPA|JD|CPA|MS|MA|BCBA|CFA|CAIA|"
     r"PMP|CMP|LPC|DSW|FACEP|FAMIA|DLFAPA|CPRS|EdD|MHSP|LAC|ENP|Esq|II|III|Jr|Sr)\b\.?",
     re.I,
 )
 
-# Stripped from a company before matching, so "Twilio" matches "Twilio Inc."
+# Stripped from a company before matching, so "Example Robotics" matches "Example Robotics Inc."
 COMPANY_NOISE_RE = re.compile(
     r"\b(inc|llc|ltd|corp|corporation|co|company|holdings|group|the|and|of|"
     r"gmbh|plc|lp|llp|pllc|pc)\b\.?",
@@ -61,7 +61,7 @@ COMPANY_NOISE_RE = re.compile(
 )
 
 # Words too common to identify an employer on their own. "Health" appearing in
-# a behavioural-health person's profile proves nothing.
+# a health care person's profile proves nothing.
 GENERIC_TOKENS = {
     "health", "healthcare", "care", "medical", "clinic", "hospital", "services",
     "service", "solutions", "systems", "technologies", "technology", "tech",
@@ -120,8 +120,8 @@ def company_terms(company: str) -> list[str]:
     """
     The tokens that would actually identify this employer in a profile.
 
-    Generic words are dropped: matching "Vibrant Emotional Health" on the word
-    "health" would confirm half of behavioural health as the same company. If
+    Generic words are dropped: matching "Sampleton Family Health" on the word
+    "health" would confirm half of all health companies as the same company. If
     everything is generic, fall back to the whole normalised string.
     """
     text = COMPANY_NOISE_RE.sub(" ", company or "").lower()
@@ -147,12 +147,12 @@ def author_of_post(title: str) -> str:
     your person, published by their employer, embeds the EMPLOYER's handle in
     the URL, not theirs.
 
-        .../posts/boulder_before-joining-our-team-andy-kelly-spent-...
-            title: "Before joining our team, Andy Kelly spent... | Boulder Care"
-            author: "Boulder Care"  -> the handle is the company's, not Andy's
+        .../posts/examplecare_before-joining-our-team-jordan-testwell-spent-...
+            title: "Before joining our team, Jordan Testwell spent... | Example Care"
+            author: "Example Care"  -> the handle is the company's, not Jordan's
 
     Taking the handle without checking the author is how you end up with
-    linkedin.com/in/boulder as someone's personal profile.
+    linkedin.com/in/examplecare as someone's personal profile.
     """
     if "|" not in (title or ""):
         return ""
@@ -169,16 +169,16 @@ def evaluate(person: str, company: str, url: str, title: str = "", text: str = "
 
     Returns (profile_url, confidence, reason); profile_url is "" to discard.
 
-      confirmed — this person is named as the profile's owner (or the post's
+      confirmed, this person is named as the profile's owner (or the post's
                   author) AND the employer appears in the content
-      probable  — owner/author confirmed, but no company was supplied to check
+      probable , owner/author confirmed, but no company was supplied to check
 
     Two different shapes of result, judged differently:
 
       /in/<slug>    the title IS the profile owner's name, so the name must
                     match the title. The employer is checked against the body.
       /posts/<slug> the slug is the AUTHOR's handle. It is only this person's
-                    profile if the post's author is this person — otherwise
+                    profile if the post's author is this person, otherwise
                     you harvest the handle of whoever wrote about them.
     """
     first, last = name_parts(person)
@@ -210,7 +210,7 @@ def evaluate(person: str, company: str, url: str, title: str = "", text: str = "
 
     terms = company_terms(company)
     if not terms:
-        # No company supplied — an identity match is all there is to check.
+        # No company supplied, an identity match is all there is to check.
         return canonical, "probable", "person-confirmed-no-company-given"
 
     if all(t in body for t in terms):

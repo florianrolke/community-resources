@@ -24,6 +24,8 @@ CONTACT_FIELDS = [
     "person_name", "title", "organization", "role_type", "event_name", "segment", "email",
     "phone", "linkedin_url", "facebook_url", "instagram_url", "website", "source",
     "confidence", "evidence", "next_action",
+    # Used by the binder. Fill these in after the research steps.
+    "why", "subject", "message", "status",
 ]
 ASSOCIATION_FIELDS = [
     "association_name", "segment", "city", "state", "country", "website", "event_calendar_url",

@@ -1,0 +1,11 @@
+Photorealistic food photograph for {USE}, 16:9 framing, full-frame camera, 50mm lens, shallow depth of field with the whole plate sharp.
+Dish: {MAIN INGREDIENT, CUT AND PLACE ON THE PLATE}; {SECOND INGREDIENT}; {THIRD INGREDIENT}.
+Sauce and garnish: {SAUCE}; {GARNISH}. Nothing else.
+Surface and plate: {PLATE}, on {TABLE SURFACE}.
+Angle: {ANGLE}. The plate fills the middle and lower part of the picture.
+Light: {LIGHT}.
+Background, softly out of focus: {PLACE}.
+Food rules: the plate shows only the ingredients named above. Every ingredient has its true shape, color, cut and size. {DONENESS AND TEXTURE}. Honest edible texture with small natural irregularities; no plastic shine, no neon colors, no puddles of oil.
+Tableware: one plate, one linen napkin, one ordinary fork with four tines and one table knife. Fork and knife are separate, straight and complete, with clean metal edges, lying beside the plate and not touching it.
+The food is finished and served for a guest. No people, no hands, no kitchen, no cooking. Not in the picture: {BANNED ITEMS}.
+No text, no labels, no logos, no watermark.

@@ -1,17 +1,38 @@
 # Fable Meta Ads Factory
 
-**How I built a complete Meta lead-ads campaign — 15 ad concepts, generated creatives, a compliance
-playbook, and a phone-accurate lead-form preview — using one AI model to orchestrate and another to
+**How I built a complete Meta lead-ads campaign, 15 ad concepts, generated creatives, a compliance
+playbook, and a phone-accurate lead-form preview, using one AI model to orchestrate and another to
 execute.**
 
-This repo is a worked case study plus the reusable pieces. The client was a local water-damage
-**mitigation** company in a large Sun Belt metro that pays plumbers a referral fee ($100 the day a
-lead is sent, $900 more when the job closes) for pointing homeowners with water damage their way.
-Every identifying detail is anonymized to `[Name Redacted]`; what's shared here is the *method*, not
-the client.
+This repo is a worked case study plus the reusable pieces. The client was a local service
+company that pays trade partners a referral fee for each lead. Name, city and fee are left out. What's
+shared here is the *method*, not the client.
 
-**Live anonymized preview:** https://meta-ads-preview.pages.dev — 13 ads rendered exactly as they'd
-appear in the Facebook feed, with a working Instant-Form simulation.
+The ads were shown to the client on a private preview page. It rendered 13 of them like a Facebook feed, with a
+clickable copy of the lead form.
+
+---
+
+## First use in ten minutes
+
+You need Python 3.9 or newer. The dry run is free and needs no key.
+
+```bash
+git clone https://github.com/florianrolke/community-resources.git
+cd community-resources/fable-meta-ads-factory/kie-pipeline
+pip install requests python-dotenv
+python -X utf8 generate_ads.py --prompts prompts.example.json
+```
+
+It shows what would be sent and spends nothing. For your own picture: copy `prompts.example.json` to `prompts.json`,
+change the texts, put your Kie key into `.env`, and run `python -X utf8 generate_ads.py --live --only ceiling` (one
+picture, a few cents).
+
+## Responsible use
+
+You are responsible for every ad you run. Read each letter in the picture, claim only what you can prove, no income
+promises, no statements about the viewer's situation, and check Meta's current advertising rules (including special ad
+categories) before publishing. The pictures are AI made; do not present them as photos of a real job.
 
 ---
 
@@ -28,7 +49,7 @@ I ran this with two models playing two different roles, and the split is the who
   mode." It gets a tight brief and returns a finished artifact.
 
 Why bother? Because the two jobs fail in different ways. Orchestration fails when you lose the thread
-— you forget a constraint, you let the client's real name leak, you deploy the wrong folder.
+you forget a constraint, you let the client's real name leak, you deploy the wrong folder.
 Execution fails when code is sloppy. Keeping them separate means the model holding the *context*
 isn't also burning its attention on brace-matching, and the model writing the *code* gets a clean,
 single-purpose task it can nail. In practice the orchestrator wrote ~zero lines of the Python and
@@ -65,7 +86,7 @@ fable-meta-ads-factory/
 │   └── README.md                 ← setup + usage
 ├── methodology/                  ← the written IP (sanitized)
 │   ├── ad-copy-interplay-doctrine.md      ← the copy technique below
-│   ├── meta-compliance-playbook.md        ← how to not get your ad account banned
+│   ├── meta-compliance-playbook.md        ← Meta's rules for this kind of ad
 │   └── targeting-creative-as-targeting.md ← reaching a niche B2B audience compliantly
 └── sample-creatives/             ← a few generated ad statics (anonymized)
 ```
@@ -76,14 +97,14 @@ fable-meta-ads-factory/
 
 The ad statics were generated with **Kie AI's `seedream/5-pro-text-to-image`** model. The trick that
 makes these look like real Meta ads: the **headline is baked into the image** as a navy bar with
-white uppercase text, generated *by the image model* rather than overlaid afterward. It costs ~7
-credits (~$0.70) per image and renders legible headline text about 90% of the time.
+white uppercase text, generated *by the image model* rather than overlaid afterward. It costs about 7
+credits (a few cents; check kie.ai) per image. Most headlines came out readable, some had to be repeated.
 
 Key engineering choices, all in [`kie-pipeline/generate_ads.py`](kie-pipeline/generate_ads.py):
 
-- **Prompts live in a JSON file**, not the script — so the engine is reusable and no copy is
+- **Prompts live in a JSON file**, not the script, so the engine is reusable and no copy is
   hardcoded.
-- **`.task.json` sidecar** written next to every PNG (task id, prompt, credits, result URL) — a full
+- **`.task.json` sidecar** written next to every PNG (task id, prompt, credits, result URL), a full
   audit trail, and you never lose track of what produced what.
 - **`--dry-run` is the default.** You have to pass `--live` to spend a cent. This exists because
   image credits are irreversible; a stray run shouldn't cost money.
@@ -102,39 +123,36 @@ See [`kie-pipeline/README.md`](kie-pipeline/README.md) for setup and the prompts
 Most ad copy makes every element say the same thing three times: the image, the headline, and the
 body all restate the offer. That's a waste of three surfaces.
 
-The better approach — detailed in
-[`methodology/ad-copy-interplay-doctrine.md`](methodology/ad-copy-interplay-doctrine.md) — is to make
+The better approach, detailed in
+[`methodology/ad-copy-interplay-doctrine.md`](methodology/ad-copy-interplay-doctrine.md), is to make
 each element play a **different note of one chord**:
 
-- **Image headline** opens a loop / names a tension — and does *not* resolve it.
+- **Image headline** opens a loop / names a tension, and does *not* resolve it.
 - **Primary text (first line)** is a curiosity hook that develops the tension.
-- **Ad headline** *answers* the image — a call-and-response.
+- **Ad headline** *answers* the image, a call-and-response.
 - **Description** is the kicker.
 
 The flagship example (anonymized): the image says **"NOBODY PAYS PLUMBERS FOR SPOTTING WATER
-DAMAGE."** The body enumerates the nobodies. The ad headline answers: **"We do. $100 the same day."**
+DAMAGE."** The body enumerates the nobodies. The ad headline answers: **"We do."** plus the client's fee.
 One sentence spread across three surfaces, each incomplete without the others. Cover any one element
-and the ad feels broken — that's the test.
+and the ad feels broken, that's the test.
 
 ---
 
-## Staying compliant (and un-banned)
+## Staying within Meta's rules
 
-Recruiting-style lead ads sit near three Meta tripwires at once, and a lazy version gets the ad
-account restricted. The full checklist is in
+Recruiting-style lead ads touch three of Meta's advertising rules at once. The full checklist is in
 [`methodology/meta-compliance-playbook.md`](methodology/meta-compliance-playbook.md); the headlines:
 
-1. **Employment Special-Ad-Category risk.** "Get paid to do X" ads get auto-classified as
-   employment, which nukes your targeting. Framing it as a **business-to-business partnership** (with
-   fee-schedule language, not "income") keeps it out of that bucket.
+1. **Employment special ad category.** An ad that offers paid work may belong in this category, with limited
+   targeting. Decide it by what the offer really is, not by the wording, and choose the category when it applies.
 2. **Personal attributes.** You may not imply you know the viewer's situation. "Did you just move
    here?" is banned; a third-person story ("a tradesperson who relocated from another state told me…") does
    the same targeting job compliantly.
-3. **Money claims.** A fee schedule ("$100 per lead") is fine; an income projection ("make $3k/month")
-   is not. Never multiply.
+3. **Money claims.** State a fee only as it is. No income projection ("make $3k/month"). Never multiply.
 
-And the targeting counterpart — [`methodology/targeting-creative-as-targeting.md`](methodology/targeting-creative-as-targeting.md)
-— covers the "creative *is* the targeting" doctrine: for a niche B2B micro-audience you run broad and
+And the targeting counterpart, [`methodology/targeting-creative-as-targeting.md`](methodology/targeting-creative-as-targeting.md)
+covers the "creative *is* the targeting" doctrine: for a niche B2B micro-audience you run broad and
 let the copy self-select, because Meta won't let you cleanly target an occupation or "recently
 relocated" people anyway.
 
@@ -143,26 +161,26 @@ relocated" people anyway.
 ## The preview technique
 
 Clients can't picture an ad from a spec. So the last step was a single-file HTML page that renders
-every concept as a **pixel-faithful Facebook feed card** — Sponsored header, "See more" text
-truncation, the grey lead-form strip, engagement row — and a **working Instant-Form simulation**: tap
+every concept as a **pixel-faithful Facebook feed card**: Sponsored header, "See more" text
+truncation, the grey lead-form strip, engagement row, and a **working Instant-Form simulation**: tap
 Sign Up, walk the real Meta lead-form flow (intro → contact → qualifying questions → review →
 thank-you). In the client build, the thank-you buttons fired a real `sms:`/`tel:` to the owner's
 phone, so a test tap actually reached them. The public version here has those neutralized.
 
-It's one static HTML file, deployed free to Cloudflare Pages. Live: https://meta-ads-preview.pages.dev
+It's one static HTML file, deployed free to Cloudflare Pages.
 
 ---
 
 ## Tools used
 
-- **Kie AI** — image generation (`seedream/5-pro-text-to-image`): https://kie.ai
-- **Cloudflare Pages** (via `wrangler`) — free static hosting for the previews
-- **Python** + `requests` + `python-dotenv` — the generation engine
+- **Kie AI**: image generation (`seedream/5-pro-text-to-image`): https://kie.ai
+- **Cloudflare Pages** (via `wrangler`), free static hosting for the previews
+- **Python** + `requests` + `python-dotenv`, the generation engine
 - An agentic coding harness with an **orchestrator model** driving **executor sub-agents**
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Use it, fork it, adapt it. The package isn't perfect, but on my end it
+MIT, see [LICENSE](LICENSE). Use it, fork it, adapt it. The package isn't perfect, but on my end it
 works.

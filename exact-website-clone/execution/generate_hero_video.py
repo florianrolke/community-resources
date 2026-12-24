@@ -13,16 +13,16 @@ Backends:
 Usage:
     # Test with Replicate (Kling v2.1)
     python execution/generate_hero_video.py \\
-      --image "https://nexgenroofing.com.au/wp-content/uploads/2022/11/1-1.jpg" \\
+      --image "https://YOUR-OWN-SITE.com/photo.jpg" \\
       --prompt "Timelapse of roof construction, workers installing metal panels" \\
-      --slug nexgen-roofing \\
+      --slug my-site \\
       --backend replicate
 
     # Production with Veo 3.1 (8 seconds)
     python execution/generate_hero_video.py \\
-      --image "https://nexgenroofing.com.au/wp-content/uploads/2022/11/1-1.jpg" \\
+      --image "https://YOUR-OWN-SITE.com/photo.jpg" \\
       --prompt "Timelapse of roof construction, workers installing metal panels" \\
-      --slug nexgen-roofing \\
+      --slug my-site \\
       --backend veo \\
       --duration 8
 """

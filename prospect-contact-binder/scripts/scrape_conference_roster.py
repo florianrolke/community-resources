@@ -8,7 +8,7 @@ Why this exists
 Every other script in this repo works from search queries and SERP snippets.
 That finds the event. It does not tell you who is in the room.
 
-Conferences publish that themselves — a speakers page with 175 names, titles
+Conferences publish that themselves, a speakers page with 175 names, titles
 and companies is the single highest-value list in event-based prospecting, and
 it is sitting in public HTML. This script reads it.
 
@@ -22,15 +22,15 @@ Conference sites split three ways, and you cannot tell which from the outside:
 
 So this uses Playwright for everything (case 1 and 2 both work), and detects
 case 3 explicitly instead of returning an empty CSV that looks like a bad
-selector. A gate is a fact about the event, not a bug in the scraper — and the
+selector. A gate is a fact about the event, not a bug in the scraper, and the
 honest response is to tell you which page is gated so you can go fill the form
 in yourself.
 
 Output is CONTACT_FIELDS, so it feeds straight into the rest of the pipeline:
 
-    scrape_conference_roster.py  ->  enrich_conference_companies.py
-                                 ->  find_linkedin_profiles.py
-                                 ->  generate_event_report.py
+    scrape_conference_roster.py  ->  enrich_linkedin.py  (profiles, optional)
+                                 ->  enrich_conference_companies.py  (sponsors, optional)
+                                 ->  build_binder.py
 
 Usage
 -----
@@ -102,7 +102,7 @@ def _looks_like_name(text: str) -> bool:
     words = [w for w in re.split(r"\s+", t) if w]
     if not (2 <= len(words) <= 6):
         return False
-    # Allow "A. Polly Jessen", "Andrey Ostrovsky, MD, FAAP"
+    # Allow "A. Casey Sampleton", "Jordan Testwell, MD, FAAP"
     caps = sum(1 for w in words if w[:1].isupper())
     return caps >= 2
 
@@ -201,7 +201,7 @@ def find_card_anchor(lines: list[str]) -> str | None:
     Find the repeating line that marks the start of each roster card.
 
     Roster pages are generated from a template, so every card carries the same
-    call-to-action — "VIEW PROFILE", "Read Bio", "Learn More". That repetition
+    call-to-action, "VIEW PROFILE", "Read Bio", "Learn More". That repetition
     is the most reliable structural signal on the page: far better than guessing
     which line is a job title, because it does not care what the content says.
 
@@ -229,7 +229,7 @@ def _strip_credentials(text: str) -> str:
 
     "Jordan Avery, PhD" contains "PhD", which is also a title word. Without
     this, the parser reads the name as a title and shifts the whole card up by
-    one line — producing a row whose "name" is the previous speaker's employer.
+    one line, producing a row whose "name" is the previous speaker's employer.
     """
     return re.sub(
         r",?\s*\b(PhD|Ph\.D\.?|MD|M\.D\.?|MBA|MPH|MSW|LCSW|RN|DO|DrPH|PsyD|"
@@ -382,7 +382,7 @@ def main() -> int:
     )
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--url", nargs="+", help="One or more roster page URLs")
-    src.add_argument("--site", help="Conference home page — roster pages are discovered")
+    src.add_argument("--site", help="Conference home page, roster pages are discovered")
     ap.add_argument("--event-name", required=True, help='e.g. "Example Conference 2026"')
     ap.add_argument("--output", required=True, help="Output CSV path")
     ap.add_argument("--headed", action="store_true", help="Show the browser (useful for debugging)")
@@ -418,7 +418,7 @@ def main() -> int:
             print(f"Discovering roster pages on {args.site}")
             urls = discover_roster_pages(page, args.site)
             if not urls:
-                print("  none found — pass --url with the roster page directly", file=sys.stderr)
+                print("  none found, pass --url with the roster page directly", file=sys.stderr)
 
         for url in urls:
             role = role_from_url(url)
@@ -432,7 +432,7 @@ def main() -> int:
             gate = detect_gate(text)
             if gate:
                 gated.append((url, gate))
-                print(f"  GATED — page says \"{gate}\". Nothing to scrape here.")
+                print(f"  GATED, page says \"{gate}\". Nothing to scrape here.")
 
             people = extract_people(text, args.event_name, url, role)
             print(f"  {len(people)} people")
@@ -440,7 +440,7 @@ def main() -> int:
 
             if not args.no_companies:
                 companies = extract_companies(page, text, args.event_name, url, role)
-                # Only keep logo-wall companies on sponsor/exhibitor pages —
+                # Only keep logo-wall companies on sponsor/exhibitor pages,
                 # on a speakers page every headshot alt would become a "company".
                 if role in {"sponsor", "exhibitor", "attendee"}:
                     print(f"  {len(companies)} companies from logos")
@@ -460,12 +460,11 @@ def main() -> int:
     print(f"  {time.time() - started:.0f}s, $0.00")
 
     if gated:
-        print("\nGated pages — a form or login stands between you and this list:")
+        print("\nGated pages, a form or login stands between you and this list:")
         for url, marker in gated:
             print(f"  {url}\n    (\"{marker}\")")
-        print("  These are worth filling in by hand. You are a real prospective")
-        print("  attendee, so the form is the intended way in — and the list you")
-        print("  get back is usually the exhibitor list, which is the best one.")
+        print("  If you really plan to attend, fill in the form yourself with your own")
+        print("  name and follow its terms. This script does not go past a form or login.")
 
     if rows:
         print("\nNext: enrich these organizations into named decision-makers ->")

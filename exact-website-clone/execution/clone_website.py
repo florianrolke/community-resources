@@ -2,7 +2,7 @@
 """
 Skill 1: Exact Website Clone
 
-Creates a 1:1 pixel-perfect copy of a website on your domain.
+Copies a page of a website you own, or may copy, into one HTML file.
 Uses Firecrawl to scrape full HTML, strips tracking/analytics,
 preserves layout, fonts, images, and colors.
 
@@ -158,7 +158,7 @@ def clone_website(url: str, slug: str, deploy: bool = False) -> dict:
             proc = subprocess.run(deploy_cmd, capture_output=True, text=True, timeout=300,
                                   encoding='utf-8', errors='replace')
             if proc.returncode == 0:
-                print(f"  Deployed to: {slug}.preview.florianrolke.com")
+                print(f"  Deployed to: {slug}.{os.getenv('PREVIEW_DOMAIN', 'preview.yourdomain.com')}")
             else:
                 print(f"  Deploy failed: {proc.stderr[:500]}")
 
@@ -170,7 +170,7 @@ def clone_website(url: str, slug: str, deploy: bool = False) -> dict:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Clone a website 1:1 using Firecrawl")
+    parser = argparse.ArgumentParser(description="Copy a page of your own website using Firecrawl")
     parser.add_argument("--url", required=True, help="Website URL to clone")
     parser.add_argument("--slug", required=True, help="Slug for output directory")
     parser.add_argument("--deploy", action="store_true", help="Deploy to live server after cloning")

@@ -5,23 +5,23 @@ Skill 5: Static → Animated Video Page
 Takes any static HTML page and injects animation layers:
   - video-hero:      Full-screen brand-tinted video behind hero
   - scroll-reveals:  Fade-in-up on all sections
-  - dot-rhombus:     Canvas 2D shimmering diamond dot-grid (DriveBy style)
+  - dot-rhombus:     Canvas 2D shimmering diamond dot-grid
   - dot-arrow:       Canvas 2D directional arrow dot-grid
   - particle-torus:  Three.js rotating particle torus knot
-  - cinematic-full:  All of the above (populon.ai treatment)
+  - cinematic-full:  All of the above
 
 Usage:
     python execution/animate_static_page.py \
-      --input .tmp/redesigns/delta-vega-improved.html \
+      --input .tmp/redesigns/my-page.html \
       --effect video-hero \
       --brand-color "#09240F" \
-      --output .tmp/animated/delta-vega-cinematic.html
+      --output .tmp/animated/my-page-cinematic.html
 
     python execution/animate_static_page.py \
-      --input .tmp/redesigns/delta-vega-improved.html \
+      --input .tmp/redesigns/my-page.html \
       --effect cinematic-full \
       --brand-color "#09240F" \
-      --slug delta-vega-cinematic \
+      --slug my-page-cinematic \
       --deploy
 """
 
@@ -84,7 +84,7 @@ def hex_to_color_matrix(hex_color):
 def pick_video_category(slug):
     """Guess video category from slug name."""
     slug_lower = slug.lower() if slug else ''
-    if any(w in slug_lower for w in ['tech', 'ai', 'auto', 'data', 'software', 'driveby']):
+    if any(w in slug_lower for w in ['tech', 'ai', 'auto', 'data', 'software']):
         return 'tech'
     if any(w in slug_lower for w in ['finance', 'vega', 'bank', 'invest', 'risk']):
         return 'finance'
@@ -523,7 +523,7 @@ def inject_threejs_torus(soup, brand_color):
 
 
 # ---------------------------------------------------------------------------
-# Injection: HUD Overlay (populon.ai style)
+# Injection: HUD Overlay
 # ---------------------------------------------------------------------------
 def inject_hud_overlay(soup):
     """Inject HUD corner elements on hero section."""

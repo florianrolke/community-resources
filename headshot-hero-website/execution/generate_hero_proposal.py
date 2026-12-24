@@ -349,12 +349,12 @@ def generate_hero_proposal(
             sys.executable, "execution/deploy_redesign.py",
             "--slug", f"{slug}-proposal",
             "--html-file", output_path,
-            "--type", "landing",
+            "--deploy-type", "landing",
         ]
         proc = subprocess.run(deploy_cmd, capture_output=True, text=True, timeout=300,
                               encoding='utf-8', errors='replace')
         if proc.returncode == 0:
-            print(f"  Deployed to: {slug}-proposal.client.of.florianrolke.com")
+            print(f"  Deployed to: {slug}-proposal.{os.getenv('LANDING_DOMAIN', 'client.yourdomain.com')}")
         else:
             print(f"  Deploy failed: {proc.stderr[:500]}")
 

@@ -1,113 +1,89 @@
-# exact-website-clone
+# Exact website clone
 
-Clone any prospect's website header in minutes and deploy it to a live URL — with personalized case-study copy below the fold.
+Copy your own website's page into one editable HTML file. Then Claude Code can try new copy, a new section or a new
+design on it without touching the live site.
 
-Live demo: [teamsiok.clients.of.florianrolke.com](https://teamsiok.clients.of.florianrolke.com)
+`clone_website.py` asks Firecrawl for the page and saves the HTML, the brand colors and a screenshot. An optional second
+script puts the result on a preview address on your own server.
 
----
+## Responsible use
 
-## What this does
+Clone only a site you own or have written permission to copy. A copy of someone else's logo, text and design on your
+domain can be copyright or trademark infringement and can be mistaken for the real company. Keep previews private
+(password or noindex), never collect form data on them, and take one down when asked.
 
-**Step 1 — Clone.** `clone_website.py` uses Firecrawl to pull the real HTML of any website: nav bar, hero section, fonts, brand colors. Not an approximation — the actual site.
+## First use in ten minutes
 
-**Step 2 — Personalize.** Below the cloned header you drop a 7-section personalized case study built around the prospect's numbers: stats grid, before/after comparison, ROI calculator, and a CTA.
-
-**Step 3 — Deploy.** `deploy_redesign.py` pushes the HTML to a GitHub repo, which Coolify auto-builds into an nginx Docker container. The page is live at `{slug}.preview.yourdomain.com` within ~2 minutes.
-
----
-
-## Architecture
-
-```
-GitHub repo (your deploy repo)
-    └── sites/{slug}/index.html
-           ↓ Coolify webhook → Docker build
-nginx container on your VPS
-    └── {slug}.preview.yourdomain.com → sites/{slug}/
-           ↓
-Cloudflare DNS A record → VPS IP
-```
-
-Subdomain routing patterns (nginx.conf):
-
-| Pattern | Serves from |
-|---------|------------|
-| `{slug}.preview.yourdomain.com` | `sites/{slug}/` |
-| `{slug}.clients.of.yourdomain.com` | `landing/{slug}/` |
-| `{slug}.yourdomain.com` | `sites/{slug}/` |
-
----
-
-## Quick start
+You need Python 3.10 or newer and a [Firecrawl](https://firecrawl.dev) key.
 
 ```bash
-# 1. Clone this repo
-git clone https://github.com/Florian1995-ai/exact-website-clone
-cd exact-website-clone
-
-# 2. Install dependencies
+git clone https://github.com/florianrolke/community-resources.git
+cd community-resources/exact-website-clone
 pip install firecrawl-py python-dotenv requests
-
-# 3. Copy and fill env vars
-cp .env.example .env
-# edit .env
-
-# 4. Clone a website
-python execution/clone_website.py --url "https://yourprospect.com" --slug prospect-name
-
-# 5. Deploy to live URL
-python execution/deploy_redesign.py --slug prospect-name --html-file .tmp/clones/prospect-name/index.html
-# → live at https://prospect-name.preview.yourdomain.com
 ```
 
----
+Copy `.env.example` to `.env` and fill in `FIRECRAWL_API_KEY`. Leave the rest empty for now.
 
-## Infrastructure setup (one-time)
+```bash
+python -X utf8 execution/clone_website.py --url "https://YOUR-OWN-SITE.com" --slug my-site
+```
 
-You need:
-- A GitHub repo for the HTML files (can be public or private)
-- A VPS with [Coolify](https://coolify.io) installed — point it at your GitHub repo, Dockerfile included
-- A domain managed by Cloudflare — create a wildcard A record `*.preview` → your VPS IP
+Open `.tmp/clones/my-site/index.html` in your browser. Nothing was put online.
 
-The `Dockerfile` and `nginx.conf` in this repo are what Coolify builds. Drop them into your GitHub deploy repo root.
+Now say to Claude Code: "Take `.tmp/clones/my-site/index.html`, keep the header, and write three new sections below it."
 
----
+## A useful order for the sections below the header
 
-## Personalized section blueprint
+1. One sentence about the reader's situation
+2. Three or four numbers you can prove
+3. Before and after
+4. A quote from a client who agreed to it
+5. A small calculator with the reader's own numbers
+6. One clear next step
 
-The copy below the cloned header follows the **7-section blueprint** (from real outreach sessions):
+## Put it on a preview address (optional, not a ten-minute job)
 
-1. **Transition hook** — references something specific about the prospect
-2. **Stats grid** — 3-4 cards with real numbers (leads/mo, response time, close rate)
-3. **Before / After** — red card (pain) → green card (what changed)
-4. **Client quote** — attributed, from a real transcript
-5. **Ceiling benchmark** — where top 5% in their industry sit vs. average
-6. **Interactive ROI calculator** — pre-filled sliders, live math
-7. **CTA** — low friction ("15 minutes. Your numbers. Zero pressure.")
+You need a GitHub repository for the pages, a server with [Coolify](https://coolify.io) and a domain at Cloudflare.
 
----
+1. Put `Dockerfile` and `nginx.conf` into the root of your deploy repository. In `nginx.conf`, replace `yourdomain` with
+   your domain. The repository also needs the folders `sites/` and `landing/` and an `index.html`.
+2. Create an app in Coolify that builds this repository.
+3. Fill in the deploy part of `.env` (see the table).
+4. Run `python execution/deploy_redesign.py --setup-dns` once.
+5. Deploy: `python execution/deploy_redesign.py --slug my-site --html-file .tmp/clones/my-site/index.html`
 
-## Required env vars
+The page is then at `https://my-site.preview.yourdomain.com`. The address is public: add a password or a noindex tag.
 
-| Variable | Purpose |
-|----------|---------|
-| `FIRECRAWL_API_KEY` | Scrape prospect websites |
-| `GITHUB_TOKEN` | Push HTML to deploy repo (needs Contents: write) |
-| `COOLIFY_API_TOKEN` | Register domains + trigger redeploys |
-| `COOLIFY_API_URL` | Your Coolify instance URL |
-| `CLOUDFLARE_API_TOKEN` | Create DNS A records |
-| `CLOUDFLARE_ZONE_ID` | Which zone to add records to |
-
-See `.env.example` for the full list.
-
----
+| Setting in `.env` | What it is |
+|---|---|
+| `FIRECRAWL_API_KEY` | reads the page |
+| `DEPLOY_GITHUB_REPO` | your deploy repository, as `your-name/your-deploy-repo` |
+| `GITHUB_TOKEN` | may write to that repository |
+| `COOLIFY_API_URL`, `COOLIFY_API_TOKEN`, `COOLIFY_APP_UUID` | your Coolify server and app |
+| `SERVER_IP` | the address of your server |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID` | create the address |
+| `PREVIEW_DOMAIN`, `LANDING_DOMAIN` | your preview and landing page domains |
 
 ## Scripts
 
-| Script | Purpose |
-|--------|---------|
-| `execution/clone_website.py` | Scrape any URL → `.tmp/clones/{slug}/index.html` + branding.json |
-| `execution/deploy_redesign.py` | Push HTML to GitHub, register Coolify domain, trigger build, wait for SSL |
-| `execution/deploy_static_site.py` | Simpler single-file deploy (no batch/sheet features) |
-| `nginx.conf` | Wildcard subdomain routing — copy into your deploy repo |
-| `Dockerfile` | nginx Docker build — copy into your deploy repo |
+| Script | What it does |
+|---|---|
+| `execution/clone_website.py` | saves a page to `.tmp/clones/<slug>/` |
+| `execution/deploy_redesign.py` | puts a page on your preview address |
+| `execution/deploy_static_site.py` | the same for one file and one full domain |
+| `execution/animate_static_page.py`, `animate_hero_image.py`, `generate_hero_video.py` | add motion; some need extra keys |
+| `execution/inject_widget.py` | adds your chat widget |
+
+## What it costs
+
+Firecrawl charges per page read; see its price page. The deploy scripts are free, your server and domain are not.
+
+## Limits
+
+- Pages that load everything with JavaScript, need a login or block readers may come out incomplete.
+- Forms, carts and search on the copy do not work.
+- Pictures are loaded from the original address. Copy them into your page before you put it online.
+
+## License
+
+MIT, like the rest of this repository.

@@ -1,0 +1,19 @@
+{
+  "title": "Example Health Summit 2027",
+  "subtitle": "Prospect Binder",
+  "city": "Nashville, TN",
+  "sections": [
+    {
+      "id": "speakers",
+      "label": "Speakers",
+      "csv": "samples/conference-speakers-sample.csv",
+      "columns": ["person_name", "title", "organization", "linkedin_url", "confidence"]
+    },
+    {
+      "id": "sponsors",
+      "label": "Sponsors",
+      "csv": "samples/conference-sponsors-sample.csv",
+      "columns": ["organization", "website", "confidence"]
+    }
+  ]
+}

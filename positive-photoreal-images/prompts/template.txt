@@ -1,0 +1,11 @@
+{SHAPE} photograph, {RATIO} framing. Photorealistic editorial photograph for {USE}, shot on a full-frame camera, {LENS} lens, {LIGHT}. Real skin texture, true colors, natural depth of field.
+Setting: {PLACE}.
+Scene: {PEOPLE AND ACTION}. Behind them, {BACKGROUND PEOPLE}.
+Everyone wears {DRESS LEVEL}.
+Clothing colors belong to the scene: {OUTFIT COLORS}. Nothing near-black and no loud colors. The shirt or blouse is the lightest piece of clothing on each person.
+Anatomy must be flawless: every person has exactly one head, two arms and two legs that clearly belong to that person, hands with five fingers, and shoes on the ground. No extra or missing limbs, no merged bodies, no duplicated faces, no look-alike people. Every person is a distinct individual with a different age, build, hairstyle and skin tone.
+Expressions: natural, relaxed, attentive and warm, with real smiles that reach the eyes. No exaggerated, awkward or frozen expressions.
+The people are in contact: they look at each other while they talk, with open body language and a comfortable distance. Nobody leans in, stares, points into the distance or looks at a phone.
+Food and drink on every table, also in the background: {FOOD AND DRINK}. Not in the picture: {BANNED ITEMS}.
+Composition: the main people are in the middle of the frame with calm space on the left and right, because {CROP REASON}. No head, hand or foot of a main person is cut off by the frame.
+No text, no signs, no logos, no watermark.

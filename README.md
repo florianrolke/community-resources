@@ -6,27 +6,36 @@ One folder per resource. Each folder has its own README with setup steps.
 **Use one:** copy its folder (or clone this repository), read the folder's README or `SKILL.md`, and put your own keys
 in your own `.env`. No resource ships with credentials.
 
+Some tools collect public data or contact people. You are responsible for the terms of the site, anti-spam and data
+protection law and for every message sent. Test with invented data first.
+
 ## Lead generation
 
 | Folder | What it does |
 |---|---|
 | [apify-local-maps-lead-enrichment](apify-local-maps-lead-enrichment/) | Reusable, industry-agnostic workflow for building local business lead lists from Google Maps data and enriching them into outreach-ready records. |
-| [apify-search-rank-lead-intel](apify-search-rank-lead-intel/) | Generic, industry-agnostic workflow for reverse-engineering which companies show up in local search rankings, preserving query/rank metadata, and turning the ra |
-| [hallelujah-local-leads-abundance-system](hallelujah-local-leads-abundance-system/) | 4-pillar local lead generation engine: Chamber scrapers, BNI chapters, City Lifestyle magazines, and waterfall enrichment. Built from 3 months of production acr |
+| [apify-search-rank-lead-intel](apify-search-rank-lead-intel/) | Shows which companies appear in local search results, keeps query and rank, and turns them into a lead list. |
+| [hallelujah-local-leads-abundance-system](hallelujah-local-leads-abundance-system/) | Builds a list of local businesses from chamber directories, BNI chapter pages and local magazines, and looks up public contact data. |
 | [program-people-finder](program-people-finder/) | Find everyone publicly tied to a new program, partner network or cohort through their own LinkedIn posts (no login), then add checked work emails, phones and WhatsApp status. Built on OpenAI's OpenWorks launch: 25 people for about $9. |
-| [prospect-contact-binder](prospect-contact-binder/) | Turn a conference website into a client-ready prospect binder. Scrapes speakers, sponsors and logo walls with Playwright, verifies LinkedIn matches, and builds  |
-| [unlimited-leads-claude-code](unlimited-leads-claude-code/) | The Claude Code + Python port of the 'UNLIMITED leads for FREE' n8n course. 3 lead systems, 8 skills, readable Python instead of a 32-node canvas. Windows-first |
+| [prospect-contact-binder](prospect-contact-binder/) | A contact binder on one page: cover with photo, a card per person with the reason and the first message, search, status and print. Example included, opens with a double click. |
+| [unlimited-leads-claude-code](unlimited-leads-claude-code/) | The Claude Code and Python version of an n8n lead course: 3 lead systems and 8 skills in readable Python. |
 | [website-submission-agent](website-submission-agent/) | Playwright-based website form submission agent for legitimate B2B outreach. |
+
+## Proposals
+
+| Folder | What it does |
+|---|---|
+| [proposal-generator](proposal-generator/) | Turn call notes into a proposal page: the client's own words, the price as you said it, a plan, one next step. Checks quotes and amounts against your notes. Example included, opens with a double click. |
 
 ## Research and intelligence
 
 | Folder | What it does |
 |---|---|
 | [funding-alert-monitor](funding-alert-monitor/) | Public CLI and GitHub Actions system for monitoring, verifying, enriching, and reporting recently funded startups (link to its own repo) |
-| [live-event-intelligence-skills](live-event-intelligence-skills/) | Reusable Codex skills and deterministic scripts for finding local or niche live events, mapping conference relationships, and producing outreach-ready event pro |
+| [live-event-intelligence-skills](live-event-intelligence-skills/) | Skills and scripts for finding local or niche events and reading the speakers and sponsors a conference publishes. |
 | [meeting-intelligence-community](meeting-intelligence-community/) | Self-hosted Fathom meeting summaries, Google Docs drafts, and Neo4j transcript vectorization |
-| [podcast-linkedin-intelligence-skills](podcast-linkedin-intelligence-skills/) | A shareable Codex skill bundle for turning a niche into podcast outreach lists: |
-| [skool-apprise-monitor](skool-apprise-monitor/) |  |
+| [podcast-linkedin-intelligence-skills](podcast-linkedin-intelligence-skills/) | Skills that turn a niche into a list of podcasts to contact. |
+| [skool-apprise-monitor](skool-apprise-monitor/) | Unfinished, not ready to use. |
 | [youtube-creator-style-reverse-engineering](youtube-creator-style-reverse-engineering/) | Gemini-based system for reverse-engineering YouTube creator video styles into reusable Remotion-ready profiles |
 
 ## Video and thumbnails
@@ -34,11 +43,11 @@ in your own `.env`. No resource ships with credentials.
 | Folder | What it does |
 |---|---|
 | [agentzero-phone-shorts-pipeline](agentzero-phone-shorts-pipeline/) | Phone-to-server short-form video pipeline for AgentZero: mobile upload, FFmpeg render, captions, logo stinger, SFX, and optional YouTube upload. |
-| [consistent-face-thumbnails](consistent-face-thumbnails/) | Make YouTube/LinkedIn thumbnails with the same face every time (character consistency) plus 3D infographic cards, from one photo of yourself. Runs on Kie AI ima |
+| [consistent-face-thumbnails](consistent-face-thumbnails/) | Make YouTube and LinkedIn thumbnails with the same face every time, from one photo of yourself, plus 3D infographic cards. Runs on Kie AI. |
 | [course-kinetic-text-video-skill](course-kinetic-text-video-skill/) | Course-style kinetic text Remotion/Codex video editing skill |
-| [luxury-video-overlay-skill](luxury-video-overlay-skill/) | Codex skill and Remotion asset kit for turning long-form talking-head videos into premium green/gold edits with overlay cards, full-screen statements, animated  |
+| [luxury-video-overlay-skill](luxury-video-overlay-skill/) | Codex skill and Remotion kit for talking-head videos: green and gold overlay cards and full-screen statements. |
 | [meeting-clip-anonymizer](meeting-clip-anonymizer/) | Turn recorded calls into branded clips while anonymizing the other participant: voice pitch-shifted, face hidden, PII bleeped. |
-| [seedance-voice-remix](seedance-voice-remix/) | Turn existing AI-generated video clips into original vertical shorts narrated in your own cloned voice — shot detection, burned-in caption detection, Fish Audio |
+| [seedance-voice-remix](seedance-voice-remix/) | Turn AI-made clips into vertical shorts told in your own cloned voice: shot detection, caption detection, Fish Audio. |
 | [video-studio](video-studio/) | Cloud video pipeline: Fish Audio voice cloning, automated voiceovers, ffmpeg assembly, optional AI b-roll, FTP delivery |
 | [yt-thumbnail-repurposer](yt-thumbnail-repurposer/) | Scrape YouTube thumbnails + Kie.ai image-to-image augmentation. Find what works in your niche, adapt it to your brand. |
 
@@ -47,20 +56,23 @@ in your own `.env`. No resource ships with credentials.
 | Folder | What it does |
 |---|---|
 | [aeo-blog-template](aeo-blog-template/) | AEO blog workflow, research scripts, configurable static-site engine, FAQ enrichment, scheduling, and a generic example |
-| [exact-website-clone](exact-website-clone/) | Clone any prospect's website header + deploy with personalized copy. Cold outreach infrastructure. |
-| [headshot-hero-website](headshot-hero-website/) | Find a prospect's photo, remove background, float as hero on redesigned website. ~$0.15/prospect. |
+| [blog-style-guide](blog-style-guide/) | Bring a blog article into a calm paper and gold look without changing its words: before and after example, rules with numbers, the CSS and a skill. |
+| [exact-website-clone](exact-website-clone/) | Copy your own website's page into one editable file and try new copy or a new design on it. |
+| [headshot-hero-website](headshot-hero-website/) | Turn your own small portrait into a large cutout for the top of your website. About $0.15 to $0.20 per photo. |
 | [leadmagnet-pipeline-api](leadmagnet-pipeline-api/) | Lead Magnet Pipeline API - Self-hosted FastAPI server for website redesign, voice widget, and landing page generation |
 | [popup-art](popup-art/) | Photorealistic cutout art around your website pop-up, loaded after the page so speed never suffers. Any image model (OpenAI, Gemini, Replicate, Floot or your own pictures), automatic cutouts, five-size browser check, demo included. |
-| [story-telling-header](story-telling-header/) | Cinematic scroll-scrub video storytelling header — describe 4 scenes, get a continuous camera-ascent AI hero. Blog + proposal skins. Powered by OpenRouter (Nano |
+| [story-telling-header](story-telling-header/) | A header video that moves when the visitor scrolls. Describe four scenes. Blog and proposal versions, runs on OpenRouter. |
 | [website-leadmagnet-examples](website-leadmagnet-examples/) | Curated website lead magnet examples with hosted example1-example8 references. (link to its own repo) |
 
 ## Ads and content
 
 | Folder | What it does |
 |---|---|
-| [fable-meta-ads-factory](fable-meta-ads-factory/) | Case study + reusable pipeline: building a full Meta lead-ads campaign with an orchestrator/executor AI split, Kie AI image generation, a compliance playbook, a |
+| [fable-meta-ads-factory](fable-meta-ads-factory/) | Case study and scripts: a Meta lead ad campaign with AI pictures, notes on Meta's rules and a form preview. |
+| [food-photo-skill](food-photo-skill/) | Food pictures that look good and show the right dish: three prompts, a prompt builder, a checklist and alt text rules. Works in a chat app or with your own key. |
 | [ghost-blog-linkedin-content-engine-kit](ghost-blog-linkedin-content-engine-kit/) | Self-hosted Ghost content engine with YouTube repurposing, Reddit FAQ enrichment, Neo4j memory, and Ghost publishing scripts |
 | [local-service-video-ads](local-service-video-ads/) | 30 to 40 second vertical video ads for local service businesses, made from photoreal still pictures that move in code: a homeowner story, a gold "Did you know?" title, your logo in every frame, a Call Now end card, voice and sound timed from one file. Demo included, no keys needed to preview. |
+| [positive-photoreal-images](positive-photoreal-images/) | Warm, photoreal pictures of people: three prompts, an outfit color table, a checklist for hands and faces, alt text rules. Works in a chat app or with your own key. |
 
 ## For people entering 100 Dreams
 

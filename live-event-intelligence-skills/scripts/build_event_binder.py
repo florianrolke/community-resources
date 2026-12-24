@@ -43,7 +43,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '&family=Lato:wght@300;400;700&family=Overpass:wght@300;400;500;600'
          '&display=swap" rel="stylesheet">')
 
-# Delta Vega palette. Cream paper, navy, one gold accent, Cinzel display serif
+# Cream paper, navy, one gold accent, Cinzel display serif
 # over Lato. Deliberately an editorial document, not a dashboard.
 BASE = """
 :root{--brand:#1b3a5c;--dark:#0f2640;--accent:#c5985e;--accent-l:#d4ab73;

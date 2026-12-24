@@ -332,14 +332,14 @@ def main() -> int:
         print(f"ERROR: --only '{args.only}' matched no ads.", file=sys.stderr)
         return 2
 
-    key = load_api_key()
+    key = load_api_key() if live else ""
 
     # Show selected payloads (Authorization header redacted; no paid call yet).
     for ad in selected_ads:
         payload = build_payload(ad["prompt"], args.aspect_ratio, args.quality, args.output_format)
         print(f"\n=== createTask payload: {ad['label']} (Authorization header redacted) ===")
         print(f"POST {BASE_URL}/createTask")
-        print(f"Authorization: Bearer {redact(key)}")
+        print(f"Authorization: Bearer {redact(key) if key else '(your key, only needed with --live)'}")
         print("Content-Type: application/json")
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         print("=" * 70)

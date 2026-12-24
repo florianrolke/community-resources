@@ -2,15 +2,47 @@
 
 Reusable Codex skills and deterministic scripts for finding local or niche live events, mapping conference relationships, and producing outreach-ready event prospect reports.
 
-The workflow is based on proven client runs across manufactured housing, family law, medical tourism and local networking niches: start with a client/niche/location, generate layered deep-research queries, identify conferences and association events, extract visible speakers/exhibitors/sponsors/attendees, find LinkedIn profiles/pages, and export clean CSV/Markdown deliverables.
+How it works: start with a client/niche/location, generate layered deep-research queries, identify conferences and association events, extract visible speakers/exhibitors/sponsors/attendees, find LinkedIn profiles/pages, and export clean CSV/Markdown deliverables.
 
-## Quick Start
+## Responsible use
+
+The event search reads public listings. Speaker, sponsor and attendee names are people: use them for a short, personal
+note with a real reason, never for bulk mail, do not publish the lists, delete on request and follow the data protection
+law that applies to you. Do not automate a logged-in LinkedIn account or take attendee lists from gated apps. The Luma
+address the script reads is not a documented API: keep the calls slow and check Luma's terms.
+
+## Install
+
+```bash
+git clone https://github.com/florianrolke/community-resources.git
+cd community-resources/live-event-intelligence-skills
+python -m pip install requests python-dotenv
+# only for the conference roster scraper:
+python -m pip install playwright
+python -m playwright install chromium
+```
+
+## First use in ten minutes: which events are near me?
+
+1. Copy `samples/person-profile.example.json` to `data/me.json`. Change the city, `lat` and `lng`, the radius, the dates
+   and the keywords.
+2. Run this. It is free and needs no key:
+
+```bash
+python -X utf8 -m scripts.discover_luma_events --profile data/me.json --output data/events.csv --communities data/communities.csv
+```
+
+3. Open both files. `events.csv` lists the events. `communities.csv` shows who organizes them, most active first.
+
+The search covers public events on Luma, not every event in the city. Big tech cities have hundreds, small towns very few.
+
+## Quick Start for a conference
 
 ```powershell
-python scripts/generate_event_queries.py --niche "manufactured housing" --city "Las Vegas" --year 2026 --event-name "MHI 2026 Congress & Expo" --companies "EXO Edge" "21st Mortgage Corporation" --people "Nikki Greenberg|Futurist" "Laura Eldredge|EXO Edge"
-python scripts/find_linkedin_profiles.py --input tests/fixtures/mhi_contacts.csv --output reports/mhi-linkedin-matches.csv
-python scripts/normalize_events.py --input tests/fixtures/mhi_events_raw.csv --output reports/mhi-events-normalized.csv
-python scripts/generate_event_report.py --events reports/mhi-events-normalized.csv --contacts reports/mhi-linkedin-matches.csv --output reports/mhi-event-report.md
+python -m scripts.generate_event_queries --niche "manufactured housing" --city "Las Vegas" --year 2026 --event-name "MHI 2026 Congress & Expo" --companies "Example Homes" "Example Lender" --people "Jordan Testwell|Futurist" "Casey Sampleton|Example Homes"
+python -m scripts.find_linkedin_profiles --input tests/fixtures/mhi_contacts.csv --output reports/mhi-linkedin-matches.csv
+python -m scripts.normalize_events --input tests/fixtures/mhi_events_raw.csv --output reports/mhi-events-normalized.csv
+python -m scripts.generate_event_report --events reports/mhi-events-normalized.csv --contacts reports/mhi-linkedin-matches.csv --output reports/mhi-event-report.md
 ```
 
 ## Event picks for one person (new, December 2026)
@@ -44,15 +76,15 @@ python -X utf8 -m scripts.scrape_conference_roster     --url https://example.com
 python -X utf8 -m scripts.enrich_conference_companies     --input data/speakers.csv --output data/speakers-li.csv --linkedin-only
 
 # 3. Build the client-facing binder. Free.
-python -X utf8 -m scripts.build_event_binder     --config data/binder.json --outdir dist/example
+python -X utf8 -m scripts.build_event_binder     --config samples/binder.example.json --outdir dist/example
 ```
 
-Verified end to end against Behavioral Health Tech 2026 (Nashville, Sept 22-24):
+In our own run on one large health conference site in 2026:
 100 speakers with title and company, 186 sponsor companies read off the logo
 wall, 22 LinkedIn profiles verified on both first and last name. 311 records,
 about two minutes, $0.00.
 
-Sponsor and exhibitor lists are usually a **logo wall** — images, not text —
+Sponsor and exhibitor lists are usually a **logo wall**: images, not text,
 which is why the roster scraper drives a real browser instead of fetching HTML.
 
 ## Core Outputs
@@ -76,7 +108,7 @@ New references:
 New deterministic script:
 
 ```powershell
-python scripts/rank_opportunities.py --input reports/events-normalized.csv --output reports/events-ranked.csv
+python -m scripts.rank_opportunities --input reports/events-normalized.csv --output reports/events-ranked.csv
 ```
 
 The ranker supports manufactured housing, AI/VapiCon-style startup conferences, CPA/CPE, exit planning, HVAC/plumbing, and local business networking patterns by scoring ICP fit, access quality, timeliness, commercial intent, relationship leverage, and source confidence.

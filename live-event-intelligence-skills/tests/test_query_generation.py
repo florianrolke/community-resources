@@ -8,16 +8,16 @@ def test_mhi_query_generation_contains_core_patterns():
         state="NV",
         year=2026,
         event_name="MHI 2026 Congress & Expo",
-        companies=["EXO Edge"],
-        people=["Nikki Greenberg|Futurist"],
+        companies=["Example Homes"],
+        people=["Jordan Testwell|Futurist"],
         official_domains=["manufacturedhousing.org"],
     )
     queries = {r["query"] for r in rows}
     assert "manufactured housing conference 2026" in queries
     assert "site:manufacturedhousing.org annual meeting 2026" in queries
     assert "MHI 2026 Congress & Expo exhibitors 2026" in queries
-    assert 'site:linkedin.com/in "Nikki Greenberg" "Futurist"' in queries
-    assert 'site:linkedin.com/company "EXO Edge" LinkedIn' in queries
+    assert 'site:linkedin.com/in "Jordan Testwell" "Futurist"' in queries
+    assert 'site:linkedin.com/company "Example Homes" LinkedIn' in queries
 
 
 def test_local_suburb_generation():

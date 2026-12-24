@@ -6,17 +6,17 @@ verified emails.
 The problem this solves
 -----------------------
 A sponsor logo wall gives you 186 company names. That is not a lead list —
-you cannot email "Brightside Health". You need the person inside it whose job
+you cannot email "Example Health". You need the person inside it whose job
 is the thing you sell, their LinkedIn, and an address that will not bounce.
 
 Four layers, each independently skippable, cheapest first:
 
-  1. Website        find the company's real domain               free (Tavily)
-  2. People         find the decision-makers by role             free (Tavily)
-  3. LinkedIn       match each name to a profile URL             free (Exa)
+  1. Website        find the company's real domain               Tavily key
+  2. People         find the decision-makers by role             Tavily key
+  3. LinkedIn       match each name to a profile URL             Exa key
   4. Email          find and SMTP-verify an address              Apify, paid
 
-Layers 1-3 run on free tiers. Layer 4 costs money and is off unless you ask
+Layers 1-3 use your own search allowance. Layer 4 costs money and is off unless you ask
 for it, because verifying 186 companies' worth of contacts is the only step
 here that can surprise you with a bill.
 
@@ -27,11 +27,11 @@ company" as a search engine would. Exa is embedding-based and is markedly
 better at "which LinkedIn profile is this exact person", which is the step
 where a keyword engine confidently hands you the wrong Sarah Chen.
 
-Both have generous free tiers. Neither needs a card.
+Check the current free allowance and the terms on their own pages.
 
 Usage
 -----
-    # Free layers only: website, people, LinkedIn
+    # Without the paid layer: website, people, LinkedIn
     python -X utf8 -m scripts.enrich_conference_companies \\
         --input data/example-sponsors.csv \\
         --output data/example-enriched.csv \\
@@ -135,7 +135,7 @@ def _slug_matches(person: str, url: str) -> bool:
     to a stranger. So the surname must appear in the profile slug or we drop
     the URL entirely.
     """
-    # Drop credentials so "Cara McNulty, DPA" compares as "Cara McNulty".
+    # Drop credentials so "Casey Sampleton, DPA" compares as "Casey Sampleton".
     cleaned = re.sub(
         r"\b(PhD|MD|MBA|MPH|MSW|LCSW|RN|DO|PsyD|FAAP|DPA|JD|CPA|MS|MA)\b",
         "", person, flags=re.I,
@@ -324,7 +324,7 @@ def find_email_apify(person: str, company: str, domain: str, verify: bool) -> tu
         r = requests.post(
             "https://api.apify.com/v2/acts/"
             "snipercoder~decision-maker-email-finder/run-sync-get-dataset-items",
-            params={"token": token},
+            headers={"Authorization": f"Bearer {token}"},  # never in the address, addresses end up in logs
             json={"domains": [host], "names": [person]},
             timeout=180,
         )
@@ -411,7 +411,7 @@ def run_linkedin_only(args) -> int:
         targets = targets[:args.limit]
 
     if not _keys("EXA_API_KEY"):
-        print("This mode needs EXA_API_KEY. Free at https://exa.ai", file=sys.stderr)
+        print("This mode needs EXA_API_KEY. Get one at https://exa.ai", file=sys.stderr)
         return 1
 
     print(f"Matching LinkedIn profiles for {len(targets)} known people")
@@ -487,12 +487,12 @@ def main() -> int:
         return run_linkedin_only(args)
 
     if not _keys("TAVILY_API_KEY"):
-        print("No TAVILY_API_KEY set. Free at https://tavily.com — 1,000/month, no card.",
+        print("No TAVILY_API_KEY set. Get one at https://tavily.com",
               file=sys.stderr)
         return 1
     if not _keys("EXA_API_KEY"):
         print("Note: no EXA_API_KEY. LinkedIn matching will be skipped.\n"
-              "      Free at https://exa.ai — it is by far the best step for this.",
+              "      Get one at https://exa.ai",
               file=sys.stderr)
 
     rows = read_csv(args.input)
@@ -511,7 +511,7 @@ def main() -> int:
 
     if args.emails:
         est = len(companies) * len(args.roles) * 0.02
-        print(f"Email discovery is ON for {len(companies)} companies. Rough cost: ${est:.2f}")
+        print(f"Email discovery is ON for {len(companies)} companies. Our rough guess: ${est:.2f}. Check the price on the Apify page first")
 
     print(f"Enriching {len(companies)} companies for roles: {', '.join(args.roles)}")
     started = time.time()

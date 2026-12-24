@@ -1,16 +1,61 @@
-﻿person_name,title,organization,role_type,event_name,segment,email,phone,linkedin_url,facebook_url,instagram_url,website,source,confidence,evidence,next_action
-Daniel Krasner,Chief Marketing Officer,BHT Impact,sponsor,Behavioral Health Tech 2026,Chief Marketing Officer,,,,,,https://www.bhtimpact.org/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Chief Marketing Officer',verify-before-outreach
-Anjlee Joshi,VP of Marketing,BHT Impact,sponsor,Behavioral Health Tech 2026,VP of Marketing,,,,,,https://www.bhtimpact.org/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'VP of Marketing',verify-before-outreach
-Chad Egelhoff,Chief Marketing Officer,Pelago,sponsor,Behavioral Health Tech 2026,Chief Marketing Officer,,,,,,https://www.pelagohealth.com/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Chief Marketing Officer',verify-before-outreach
-Paige Swanepoel,SVP Marketing,Pelago,sponsor,Behavioral Health Tech 2026,VP of Marketing,,,,,,https://www.pelagohealth.com/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title from source,verify-before-outreach
-Brian W. J,Head of Brand,Pelago,sponsor,Behavioral Health Tech 2026,Head of Brand,,,,,,https://www.pelagohealth.com/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Head of Brand',verify-before-outreach
-"Dr. Caroline Fenkel, LCSW",Chief Marketing Officer,Charlie Health,sponsor,Behavioral Health Tech 2026,Chief Marketing Officer,,,https://www.linkedin.com/in/dr-caroline-fenkel-charlie-health,,,https://www.charliehealth.com/,https://www.behavioralhealthtech.com/2026/partners,confirmed,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Chief Marketing Officer',outreach
-Sara Sheridan,Head of Marketing @ Lineage,Charlie Health,sponsor,Behavioral Health Tech 2026,VP of Marketing,,,https://www.linkedin.com/in/sara-sheridan-ab1a5522,,,https://www.charliehealth.com/,https://www.behavioralhealthtech.com/2026/partners,confirmed,Logo on https://www.behavioralhealthtech.com/2026/partners | title from source,outreach
-Alexandra Levine,Head of Brand,Charlie Health,sponsor,Behavioral Health Tech 2026,Head of Brand,,,,,,https://www.charliehealth.com/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Head of Brand',verify-before-outreach
-Jerome Nadel,Chief Marketing Officer,Trayt Health,sponsor,Behavioral Health Tech 2026,Chief Marketing Officer,,,,,,https://trayt.health/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Chief Marketing Officer',verify-before-outreach
-Ryan Imondi,VP of Marketing,Trayt Health,sponsor,Behavioral Health Tech 2026,VP of Marketing,,,,,,https://trayt.health/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'VP of Marketing',verify-before-outreach
-Jen P,Head of Brand,Trayt Health,sponsor,Behavioral Health Tech 2026,Head of Brand,,,,,,https://trayt.health/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Head of Brand',verify-before-outreach
-Michelle Gilliam,Chief Marketing Officer,CredibleMind,sponsor,Behavioral Health Tech 2026,Chief Marketing Officer,,,https://www.linkedin.com/in/michelleggilliam,,,https://crediblemind.com/,https://www.behavioralhealthtech.com/2026/partners,confirmed,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Chief Marketing Officer',outreach
-Eric Zimmerman,"Product, market, and strategy leader focused on ...",CredibleMind,sponsor,Behavioral Health Tech 2026,VP of Marketing,,,https://ca.linkedin.com/in/ericjohnzimmerman,,,https://crediblemind.com/,https://www.behavioralhealthtech.com/2026/partners,confirmed,Logo on https://www.behavioralhealthtech.com/2026/partners | title from source,outreach
-Igor Groysman,Head of Brand,CredibleMind,sponsor,Behavioral Health Tech 2026,Head of Brand,,,https://www.linkedin.com/in/igor-groysman-408b4814,,,https://crediblemind.com/,https://www.behavioralhealthtech.com/2026/partners,confirmed,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Head of Brand',outreach
-Caroline Colpini,Chief Marketing Officer,Brightside Health,sponsor,Behavioral Health Tech 2026,Chief Marketing Officer,,,,,,https://www.brightside.com/,https://www.behavioralhealthtech.com/2026/partners,weak,Logo on https://www.behavioralhealthtech.com/2026/partners | title unconfirmed; matched on search for 'Chief Marketing Officer',verify-before-outreach
+﻿person_name,title,organization,role_type,event_name,segment,email,phone,linkedin_url,facebook_url,instagram_url,website,source,confidence,evidence,next_action,why,subject,message,status
+Emerson Heath,Brand Director,Northwind Health,sponsor,Example Health Summit 2027,,emerson.heath@example.com,,https://example.com/in/emerson-heath,,,https://example.com/northwind-health,https://example.com/2027/sponsors,confirmed,Invented for this example,outreach,Northwind pays for a sponsor stage. The brand team wants it to be remembered.,Your stage at the summit,"Hi Emerson,
+
+Northwind sponsors a stage at the summit, and I would like to make the most of it for you.
+
+I film short interviews at the edge of the stage and hand over the first cut the same evening.
+
+Is anybody on your team planning content for those three days?
+
+Sam Ellery
+Example Studio",Not contacted
+Skyler Bay,Marketing Manager,Sample Health,sponsor,Example Health Summit 2027,,skyler.bay@example.com,,,,,https://example.com/sample-health,https://example.com/2027/sponsors,confirmed,Invented for this example,outreach,First point of contact for the booth. Can forward a good idea to the right person.,Your booth on Wednesday,"Hi Skyler,
+
+I saw Sample Health on the sponsor page.
+
+I will be there with a small camera kit, and I have one free slot on Wednesday afternoon for a two-minute booth film.
+
+Would that be useful, or is everything planned?
+
+Sam Ellery
+Example Studio",Message sent
+Blake Fields,Head of Communications,Adatum Wellness,sponsor,Example Health Summit 2027,,,,https://example.com/in/blake-fields,,,https://example.com/adatum-wellness,https://example.com/2027/sponsors,confirmed,Invented for this example,outreach,Writes the press material for the summit. Moving pictures travel further than a press release.,Pictures for your announcement,"Hi Blake,
+
+Adatum announces something new at the summit, if I read the program right.
+
+I make one-minute films that a reporter can use without asking for a login.
+
+Would it help to have one ready on the day?
+
+Sam Ellery
+Example Studio",Not contacted
+Hayden Meadows,Demand Generation Lead,Globex Therapy,sponsor,Example Health Summit 2027,,,,https://example.com/in/hayden-meadows,,,https://example.com/globex-therapy,https://example.com/2027/sponsors,probable,Invented for this example,check-first,Pays for ads every month. Ads need new pictures more often than people expect.,New pictures for your ads,"Hi Hayden,
+
+I noticed that Globex Therapy advertises for new patients.
+
+I can turn one filming day into twelve short clips, so that the ads do not show the same face for months.
+
+Would you like to see an example with the numbers of clips and hours?
+
+Sam Ellery
+Example Studio",Not contacted
+Finley Dale,Partnerships Manager,Wingtip Health,sponsor,Example Health Summit 2027,,finley.dale@example.com,,https://example.com/in/finley-dale,,,https://example.com/wingtip-health,https://example.com/2027/sponsors,confirmed,Invented for this example,outreach,Looks after the smaller clinics that share the Wingtip booth.,The clinics at your booth,"Hi Finley,
+
+Several clinics share your booth this year, and each of them has its own story.
+
+I could film a one-minute portrait of each clinic during the breaks.
+
+Who would decide about that?
+
+Sam Ellery
+Example Studio",Not contacted
+Dakota Shore,Director of Marketing,Fabrikam Clinics,sponsor,Example Health Summit 2027,,,,,,,https://example.com/fabrikam-clinics,https://example.com/2027/sponsors,weak,Invented for this example,verify-first,The name comes from a search result. Verify before you write.,A question about Fabrikam Clinics,"Hi Dakota,
+
+I am writing to the person who looks after patient information at Fabrikam Clinics. I hope that is you.
+
+I make short videos that explain a treatment in plain words.
+
+If I have the wrong person, a name would help me a lot.
+
+Sam Ellery
+Example Studio",Not contacted

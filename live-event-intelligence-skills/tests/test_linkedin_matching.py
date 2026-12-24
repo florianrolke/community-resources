@@ -5,9 +5,9 @@ from scripts.find_linkedin_profiles import match_rows, normalize_linkedin_url, s
 def test_linkedin_match_confidence_examples():
     rows = match_rows(read_csv("tests/fixtures/mhi_contacts.csv"))
     by_name = {r["name"]: r for r in rows}
-    assert by_name["Nikki Greenberg"]["match_confidence"] in {"confirmed", "probable"}
-    assert by_name["EXO Edge"]["match_confidence"] == "confirmed"
-    assert by_name["Thomas Casparian"]["match_confidence"] == "needs-manual-verification"
+    assert by_name["Jordan Testwell"]["match_confidence"] in {"confirmed", "probable"}
+    assert by_name["Example Homes"]["match_confidence"] == "confirmed"
+    assert by_name["Taylor Nomatch"]["match_confidence"] == "needs-manual-verification"
 
 
 def test_linkedin_url_normalization():
@@ -15,5 +15,5 @@ def test_linkedin_url_normalization():
 
 
 def test_weak_profile_not_confirmed_from_url_alone():
-    confidence, _ = score_linkedin_match("Thomas Casparian", "Cozen O'Connor", "person", "https://www.linkedin.com/in/someone-else", "Cozen O'Connor")
+    confidence, _ = score_linkedin_match("Taylor Nomatch", "Example Law Firm", "person", "https://www.linkedin.com/in/someone-else", "Example Law Firm")
     assert confidence != "confirmed"

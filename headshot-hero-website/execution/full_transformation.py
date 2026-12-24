@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Full Transformation Pipeline — "The NexGen Treatment"
+Full Transformation Pipeline — "one page, all steps"
 
 Takes any website URL and produces a single killer page with:
   1. AI-generated redesign (v0/Gemini)
@@ -8,7 +8,7 @@ Takes any website URL and produces a single killer page with:
   3. Embedded voice widget (GHL/Retell)
   4. Deployed to live preview URL
   5. Before/after comparison image
-  6. (Optional) Cold outreach email
+  6. (Optional) an email saved as a Gmail draft
 
 This chains 7 existing scripts into one command:
   scrape → generate → animate → widget → deploy → comparison → outreach
@@ -18,15 +18,15 @@ Differs from batch_all.py (breadth: 3 deliverables) — this is depth (1 killer 
 Usage:
     # Full pipeline from URL
     python execution/full_transformation.py \\
-      --url "https://nexgenroofing.com.au" \\
-      --slug nexgen-roofing \\
+      --url "https://your-own-site.com" \\
+      --slug my-site \\
       --effect video-hero \\
       --widget-type ghl
 
     # Skip scrape+generate, start from existing HTML
     python execution/full_transformation.py \\
-      --input .tmp/redesigns/delta-vega-improved.html \\
-      --slug delta-vega-full \\
+      --input .tmp/redesigns/my-page.html \\
+      --slug my-page \\
       --effect video-hero \\
       --widget-type ghl \\
       --brand-color "#09240F"
@@ -41,7 +41,7 @@ Usage:
       --email "owner@example.com" \\
       --name "John" \\
       --company "Example Corp" \\
-      --sender-name "Will Coates"
+      --sender-name "Your Name"
 """
 
 import os
@@ -109,7 +109,7 @@ def full_transformation(
     email=None,
     name=None,
     company=None,
-    sender_name='Will Coates',
+    sender_name='',
     skip_scrape=False,
     skip_generate=False,
     skip_animate=False,
@@ -312,7 +312,9 @@ def full_transformation(
             if not config:
                 # Try to create a default GHL config
                 print(f"  No GHL config for {slug} — using default location")
-                ghl_location_id = os.getenv('GHL_LOCATION_ID', 'V99IPPukYvrLIB1hYHGG')
+                ghl_location_id = os.getenv('GHL_LOCATION_ID', '')
+                if not ghl_location_id:
+                    print("  GHL_LOCATION_ID is not set, no widget added")
                 css = f"""
 /* GHL Chat Widget */
 [data-chat-widget] {{
@@ -329,10 +331,11 @@ window.hl_chatbot_widget = {{ locationId: "{ghl_location_id}" }};
 </script>
 <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"></script>
 """.strip()
-                html_content = inject_css(html_content, css)
-                html_content = inject_script(html_content, script)
-                widget_injected = True
-                print(f"  Injected default GHL widget (location: {ghl_location_id})")
+                if ghl_location_id:
+                    html_content = inject_css(html_content, css)
+                    html_content = inject_script(html_content, script)
+                    widget_injected = True
+                    print("  Injected default GHL widget")
             else:
                 css = config.get("css", "")
                 html_trigger = config.get("html_trigger", "")
@@ -448,8 +451,11 @@ window.hl_chatbot_widget = {{ locationId: "{ghl_location_id}" }};
     # ──────────────────────────────────────────────────────────────────────
     # STEP 7: Send Outreach Email (optional)
     # ──────────────────────────────────────────────────────────────────────
-    if send_email and email:
-        print(f"\n[7/7] OUTREACH — sending email to {email}")
+    if send_email and email and not sender_name.strip():
+        print(f"\n[7/7] OUTREACH — skipped (add --sender-name with your own name)")
+        results['steps_completed'].append('outreach_skipped')
+    elif send_email and email:
+        print(f"\n[7/7] OUTREACH — saving a draft for {email}")
         from send_redesign_outreach import send_outreach_email
 
         try:
@@ -462,13 +468,13 @@ window.hl_chatbot_widget = {{ locationId: "{ghl_location_id}" }};
                 from_name=sender_name,
             )
             if email_result.get('message_id'):
-                print(f"  Email sent! Message ID: {email_result['message_id']}")
+                print(f"  Draft saved, not sent. ID: {email_result['message_id']}")
                 results['steps_completed'].append('outreach')
             else:
                 print(f"  Email error: {email_result.get('error', 'unknown')}")
                 results['steps_completed'].append('outreach_failed')
         except Exception as e:
-            print(f"  ERROR sending email: {e}")
+            print(f"  ERROR saving the draft: {e}")
             results['steps_completed'].append('outreach_failed')
     else:
         print(f"\n[7/7] OUTREACH — skipped {'(no --send-email flag)' if not send_email else '(no --email provided)'}")
@@ -553,11 +559,11 @@ Examples:
                         help='Redesign generator (default: v0)')
 
     # Outreach
-    parser.add_argument('--send-email', action='store_true', help='Send outreach email after deploy')
+    parser.add_argument('--send-email', action='store_true', help='Save an email as a Gmail draft after deploy')
     parser.add_argument('--email', help='Recipient email address')
     parser.add_argument('--name', help='Recipient first name')
     parser.add_argument('--company', help='Company name')
-    parser.add_argument('--sender-name', default='Will Coates', help='Sender name (default: Will Coates)')
+    parser.add_argument('--sender-name', default='', help='Your name')
 
     # Skip flags
     parser.add_argument('--skip-scrape', action='store_true', help='Skip scrape (use existing data)')

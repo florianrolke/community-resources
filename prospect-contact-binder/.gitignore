@@ -1,4 +1,4 @@
-# Secrets — never commit
+# Secrets: never commit
 .env
 .env.*
 !.env.example
@@ -7,9 +7,9 @@
 credentials.json
 token*.json
 
-# Client deliverables and scraped data — theirs, not the repo's
+# Client deliverables and scraped data: theirs, not the repo's
 dist/
-data/
+data/*
 !data/.gitkeep
 
 # Python

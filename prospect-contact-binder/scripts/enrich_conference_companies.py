@@ -5,18 +5,18 @@ verified emails.
 
 The problem this solves
 -----------------------
-A sponsor logo wall gives you 186 company names. That is not a lead list —
-you cannot email "Brightside Health". You need the person inside it whose job
+A sponsor logo wall gives you 186 company names. That is not a lead list,
+you cannot email "Example Health". You need the person inside it whose job
 is the thing you sell, their LinkedIn, and an address that will not bounce.
 
 Four layers, each independently skippable, cheapest first:
 
-  1. Website        find the company's real domain               free (Tavily)
-  2. People         find the decision-makers by role             free (Tavily)
-  3. LinkedIn       match each name to a profile URL             free (Exa)
+  1. Website        find the company's real domain               Tavily key
+  2. People         find the decision-makers by role             Tavily key
+  3. LinkedIn       match each name to a profile URL             Exa key
   4. Email          find and SMTP-verify an address              Apify, paid
 
-Layers 1-3 run on free tiers. Layer 4 costs money and is off unless you ask
+Layers 1-3 use your own search allowance. Layer 4 costs money and is off unless you ask
 for it, because verifying 186 companies' worth of contacts is the only step
 here that can surprise you with a bill.
 
@@ -25,13 +25,13 @@ Why Tavily for search and Exa for LinkedIn
 They are good at different things. Tavily answers "who runs marketing at this
 company" as a search engine would. Exa is embedding-based and is markedly
 better at "which LinkedIn profile is this exact person", which is the step
-where a keyword engine confidently hands you the wrong Sarah Chen.
+where a keyword engine confidently hands you someone else with the same name.
 
-Both have generous free tiers. Neither needs a card.
+Check the current free allowance and the terms on their own pages.
 
 Usage
 -----
-    # Free layers only: website, people, LinkedIn
+    # Without the paid layer: website, people, LinkedIn
     python -X utf8 -m scripts.enrich_conference_companies \\
         --input data/example-sponsors.csv \\
         --output data/example-enriched.csv \\
@@ -117,7 +117,7 @@ def tavily(query: str, max_results: int = 5) -> dict:
                 timeout=30,
             )
             if r.status_code in (401, 403, 429, 432):
-                continue  # exhausted or rejected — try the next key
+                continue  # exhausted or rejected, try the next key
             r.raise_for_status()
             return r.json()
         except Exception:
@@ -135,7 +135,7 @@ def _slug_matches(person: str, url: str) -> bool:
     to a stranger. So the surname must appear in the profile slug or we drop
     the URL entirely.
     """
-    # Drop credentials so "Cara McNulty, DPA" compares as "Cara McNulty".
+    # Drop credentials so "Casey Sampleton, DPA" compares as "Casey Sampleton".
     cleaned = re.sub(
         r"\b(PhD|MD|MBA|MPH|MSW|LCSW|RN|DO|PsyD|FAAP|DPA|JD|CPA|MS|MA)\b",
         "", person, flags=re.I,
@@ -149,8 +149,8 @@ def _slug_matches(person: str, url: str) -> bool:
     if len(surname) < 3 or len(first) < 2:
         return False
     # BOTH names must be present. Surname alone is not enough: an uncommon
-    # surname is often an uncommon *family*, so "Alex Marchetti-Vaughn" happily
-    # matched "brian-marchetti-vaughn" — the right household, wrong person, and
+    # surname is often an uncommon *family*, so "Alex Sampleton-Test" happily
+    # matched "chris-sampleton-test", the right household, wrong person, and
     # a message that lands as obviously automated.
     return surname in slug and first in slug
 
@@ -192,7 +192,8 @@ def exa_find_linkedin(person: str, company: str) -> tuple[str, str]:
                     continue
                 clean = m.group(0)
                 if _slug_matches(person, clean):
-                    return clean, "confirmed"
+                    # Only the address was compared, not the employer: a person should check it.
+                    return clean, "probable"
             return "", ""
         except Exception:
             continue
@@ -253,8 +254,8 @@ def find_people(company: str, roles: list[str], per_role: int = 1) -> list[dict]
     Find named decision-makers at a company for the given roles.
 
     Reads the search result TITLES rather than the body prose. A LinkedIn or
-    company-bio result title has a predictable shape — "Jane Doe - VP Marketing
-    - Acme" — whereas body text is arbitrary sentences, and mining names out of
+    company-bio result title has a predictable shape, "Jane Doe - VP Marketing
+    - Acme", whereas body text is arbitrary sentences, and mining names out of
     arbitrary sentences is how you end up with a contact called "combine design".
     """
     found: list[dict] = []
@@ -312,7 +313,7 @@ def verify_email_smtp(email: str) -> str:
     """SMTP-verify an email via a self-hosted Reacher instance.
 
     Returns a short status string: "safe", "risky", "invalid", or "unverified"
-    (Reacher not configured / request failed — never blocks the email itself).
+    (Reacher not configured / request failed, never blocks the email itself).
     """
     import requests
 
@@ -348,7 +349,7 @@ _domain_cache_lock = None  # set to threading.Lock() by callers that use threads
 def fetch_domain_decision_makers(host: str) -> list[dict]:
     """
     Fetch every decision-maker Apify can find at a domain, across all three
-    seniority categories. One call per category — the actor has no "search by
+    seniority categories. One call per category, the actor has no "search by
     name" input, it only filters by domain + seniority, so this is the whole
     org chart it's willing to give you. Cached per host: a company with 5
     named contacts should cost 3 actor calls total, not 15.
@@ -372,7 +373,7 @@ def fetch_domain_decision_makers(host: str) -> list[dict]:
                 r = requests.post(
                     "https://api.apify.com/v2/acts/"
                     "snipercoder~decision-maker-email-finder/run-sync-get-dataset-items",
-                    params={"token": token},
+                    headers={"Authorization": f"Bearer {token}"},  # never in the address, addresses end up in logs
                     json={"domain": host, "decision_maker_category": category, "max_leads_to_find": 0},
                     timeout=180,
                 )
@@ -403,9 +404,9 @@ def find_email_apify(person: str, company: str, domain: str, verify: bool) -> tu
     a Reacher instance configured, unverified otherwise).
 
     The Apify actor returns decision-makers for a DOMAIN, not a specific
-    person — it has no name input. This fetches the domain's roster (cached)
+    person, it has no name input. This fetches the domain's roster (cached)
     and only accepts a match where both the first AND last name of the person
-    we already have appear in the returned name — same "precise or none"
+    we already have appear in the returned name, same "precise or none"
     rule as the LinkedIn matcher. A domain hit with the wrong person's email
     attached is worse than no email at all.
 
@@ -450,7 +451,7 @@ def enrich_one(row: dict, roles: list[str], want_emails: bool, verify: bool) -> 
 
     people = find_people(company, roles)
     if not people:
-        # Keep the company even with no named contact — it is still a booth to
+        # Keep the company even with no named contact, it is still a booth to
         # visit. Silently dropping it would hide real coverage gaps.
         out = dict(row)
         out.update({
@@ -497,7 +498,7 @@ def run_linkedin_only(args) -> int:
     """
     Match LinkedIn profiles for people we already have names for.
 
-    A speaker list arrives complete — name, title, company, straight from the
+    A speaker list arrives complete, name, title, company, straight from the
     conference's own site. There is nothing to discover, so the expensive
     "who works here" step is wasted on it. This does the one thing that is
     actually missing, using only Exa's free tier.
@@ -508,7 +509,7 @@ def run_linkedin_only(args) -> int:
         targets = targets[:args.limit]
 
     if not _keys("EXA_API_KEY"):
-        print("This mode needs EXA_API_KEY. Free at https://exa.ai", file=sys.stderr)
+        print("This mode needs EXA_API_KEY. Get one at https://exa.ai", file=sys.stderr)
         return 1
 
     print(f"Matching LinkedIn profiles for {len(targets)} known people")
@@ -569,7 +570,7 @@ def run_emails_only(args) -> int:
     resolving a company website first if the row doesn't already have one.
 
     The Apify actor answers "who works at this domain", not "does this exact
-    person work there" — for a well-covered company it hands back 10-20 real
+    person work there", for a well-covered company it hands back 10-20 real
     named people with emails and LinkedIn URLs in one call. Matching only
     against the name we already had and discarding the rest would waste most
     of what a paid call just bought. Anyone not already in the file gets
@@ -582,7 +583,7 @@ def run_emails_only(args) -> int:
         targets = targets[:args.limit]
 
     if not os.getenv("APIFY_API_TOKEN"):
-        print("This mode needs APIFY_API_TOKEN (paid). See docs/SETUP.md.", file=sys.stderr)
+        print("This mode needs APIFY_API_TOKEN (paid), see .env.example.", file=sys.stderr)
         return 1
 
     print(f"Finding{' + SMTP-verifying' if args.verify else ''} emails for {len(targets)} known people")
@@ -625,7 +626,7 @@ def run_emails_only(args) -> int:
                 if (r.get("person_name") or "").lower() not in touched)
 
     # Bonus pass: every domain we already queried has its decision-maker
-    # list cached — surface the ones nobody in `done` already covers.
+    # list cached, surface the ones nobody in `done` already covers.
     known_emails = {(r.get("email") or "").lower() for r in done if r.get("email")}
     known_names = {(r.get("person_name") or "").lower() for r in done}
     bonus_rows: list[dict] = []
@@ -704,10 +705,10 @@ def main() -> int:
     ap.add_argument("--skip-known", action="store_true",
                     help="Skip rows that already have a person_name (companies only)")
     ap.add_argument("--linkedin-only", dest="linkedin_only", action="store_true",
-                    help="Rows already have names (e.g. a speaker list) — just find "
+                    help="Rows already have names (e.g. a speaker list), just find "
                          "each person's LinkedIn URL. Free, and the fastest win available.")
     ap.add_argument("--emails-only", dest="emails_only", action="store_true",
-                    help="Rows already have names — just find (and optionally SMTP-verify "
+                    help="Rows already have names, just find (and optionally SMTP-verify "
                          "with --verify-emails) each person's email. PAID.")
     args = ap.parse_args()
 
@@ -720,12 +721,12 @@ def main() -> int:
         return run_emails_only(args)
 
     if not _keys("TAVILY_API_KEY"):
-        print("No TAVILY_API_KEY set. Free at https://tavily.com — 1,000/month, no card.",
+        print("No TAVILY_API_KEY set. Get one at https://tavily.com",
               file=sys.stderr)
         return 1
     if not _keys("EXA_API_KEY"):
         print("Note: no EXA_API_KEY. LinkedIn matching will be skipped.\n"
-              "      Free at https://exa.ai — it is by far the best step for this.",
+              "      Get one at https://exa.ai",
               file=sys.stderr)
 
     rows = read_csv(args.input)
@@ -744,7 +745,7 @@ def main() -> int:
 
     if args.emails:
         est = len(companies) * len(args.roles) * 0.02
-        print(f"Email discovery is ON for {len(companies)} companies. Rough cost: ${est:.2f}")
+        print(f"Email discovery is ON for {len(companies)} companies. Our rough guess: ${est:.2f}. Check the price on the Apify page first")
 
     print(f"Enriching {len(companies)} companies for roles: {', '.join(args.roles)}")
     started = time.time()

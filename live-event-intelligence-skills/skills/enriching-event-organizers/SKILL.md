@@ -16,8 +16,8 @@ description: Enrich event organizers, speakers, functionaries, board members, sp
 ## Commands
 
 ```powershell
-python scripts/extract_event_contacts.py --input data/event-contact-notes.csv --output reports/event-contacts.csv
-python scripts/enrich_contacts_serp.py --input reports/event-contacts.csv --output reports/event-contacts-enriched.csv
+python -m scripts.extract_event_contacts --input data/event-contact-notes.csv --output reports/event-contacts.csv
+python -m scripts.enrich_contacts_serp --input reports/event-contacts.csv --output reports/event-contacts-enriched.csv
 ```
 
 ## Guardrails

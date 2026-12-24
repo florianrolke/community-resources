@@ -11,10 +11,13 @@ wording and opening rules stay exactly as they are.
 ## Try it in two minutes
 
 ```text
-pip install opencv-python numpy scipy playwright
+git clone https://github.com/florianrolke/community-resources.git
+cd community-resources/popup-art
+pip install opencv-python numpy scipy
 python scripts/build_art.py example/art.json
-open example/index.html#preview-popup
 ```
+
+Then open `example/index.html` in your browser and add `#preview-popup` to the end of the address.
 
 The demo uses three pictures that are already in `example/source-art`, so it costs nothing.
 
@@ -25,12 +28,18 @@ The demo uses three pictures that are already in `example/source-art`, so it cos
    any MCP image tool such as Floot works too). Add `--dry-run` first: it shows every request and costs nothing.
 2. Write `art.json`: your pop-up's selector, where each piece sits, how far it moves with the pointer.
 3. `python scripts/build_art.py art.json` cuts out every picture and writes `popup-art.js` and `loader.js`.
-4. `python scripts/check.py art.json --page https://your.site/post/ --serve https://your.site/=YOUR_BUILD_FOLDER --trigger exit`
+4. Once: `pip install playwright` and `python -m playwright install chromium`. Then
+   `python scripts/check.py art.json --page https://your.site/post/ --serve https://your.site/=YOUR_BUILD_FOLDER --trigger exit`
    takes screenshots at five window sizes and checks speed and the pop-up trigger.
 5. Append `loader.js` to a script every page already loads. Deploy.
 
 `SKILL.md` has the full method for Claude Code or Codex: how to pick the pieces, prompt rules that give clean cutouts,
 the cutout options, placement patterns, small-screen steps and the rollout checklist.
+
+## Responsible use
+
+Use pictures you made or have the rights to, never another brand's characters or a real person without consent. Keep the
+pop-up easy to close and do not show art that hides consent or price text.
 
 ## Image models
 

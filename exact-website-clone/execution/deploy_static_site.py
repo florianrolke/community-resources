@@ -2,17 +2,18 @@
 """
 Deploy a static HTML file to a custom subdomain via GitHub + Coolify + Cloudflare DNS.
 
-The will-coates-redesigns GitHub repo serves all *.florianrolke.com subdomains.
-Nginx routing: {slug}.florianrolke.com → sites/{slug}/index.html
+Your deploy repository (DEPLOY_GITHUB_REPO in .env) serves the subdomains.
+Nginx routing: {slug}.yourdomain.com → sites/{slug}/index.html
 
 Usage:
     python execution/deploy_static_site.py \
-        --html clients/jonathan/columbia.html \
-        --slug columbia.jfschachter \
-        --domain columbia.jfschachter.florianrolke.com
+        --html my-page.html \
+        --slug my-page \
+        --domain my-page.yourdomain.com
 
-Required env vars (loaded from Will Coates .env):
-    GITHUB_TOKEN, COOLIFY_API_TOKEN, COOLIFY_API_URL, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID
+Required in .env:
+    DEPLOY_GITHUB_REPO, GITHUB_TOKEN, COOLIFY_APP_UUID, COOLIFY_API_TOKEN, COOLIFY_API_URL,
+    SERVER_IP, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID
 """
 
 import os
@@ -26,24 +27,15 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
-# Load Will Coates .env first (has working Coolify token), then local .env (has GitHub PAT)
-# Local .env values override Will Coates values where both exist
 from dotenv import load_dotenv
-WC_ENV = Path(__file__).parent.parent.parent / "Will Coates Website Project LeadMagnet" / ".env"
-LOCAL_ENV = Path(__file__).parent.parent / ".env"
-if WC_ENV.exists():
-    load_dotenv(WC_ENV)
-    print(f"Loaded Will Coates env (Coolify token)")
-if LOCAL_ENV.exists():
-    load_dotenv(LOCAL_ENV, override=True)
-    print(f"Loaded local env (GitHub token override)")
+load_dotenv(Path(__file__).parent.parent / ".env", override=True)
 
 import requests
 
-GITHUB_REPO = "Florian1995-ai/will-coates-redesigns"
+GITHUB_REPO = os.getenv("DEPLOY_GITHUB_REPO", "")
 DEPLOY_REPO_DIR = Path(".tmp/deploy-repo")
-COOLIFY_APP_UUID = "gs802658ie6n9exhn4ici1dm"
-COOLIFY_SERVER = "2.24.108.202"
+COOLIFY_APP_UUID = os.getenv("COOLIFY_APP_UUID", "")
+COOLIFY_SERVER = os.getenv("SERVER_IP", "")
 
 
 def ensure_repo_cloned():
@@ -136,30 +128,30 @@ def trigger_coolify_redeploy():
         print(f"  Warning: Coolify restart returned {r.status_code}: {r.text[:100]}")
 
 
-def create_cloudflare_dns(subdomain: str):
-    """Add an A record: subdomain.florianrolke.com → 2.24.108.202"""
+def create_cloudflare_dns(domain: str):
+    """Add an A record: domain → your server (SERVER_IP in .env)"""
     token = os.getenv("CLOUDFLARE_API_TOKEN")
     zone_id = os.getenv("CLOUDFLARE_ZONE_ID")
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     base = f"https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records"
 
     # Check if record already exists
-    r = requests.get(base, headers=headers, params={"name": f"{subdomain}.florianrolke.com", "type": "A"}, timeout=15)
+    r = requests.get(base, headers=headers, params={"name": domain, "type": "A"}, timeout=15)
     existing = r.json().get("result", [])
     if existing:
-        print(f"  DNS record already exists: {subdomain}.florianrolke.com → {existing[0]['content']}")
+        print(f"  DNS record already exists: {domain} → {existing[0]['content']}")
         return
 
     r = requests.post(base, headers=headers, json={
         "type": "A",
-        "name": subdomain,
+        "name": domain,
         "content": COOLIFY_SERVER,
         "ttl": 1,
         "proxied": False,
     }, timeout=15)
 
     if r.json().get("success"):
-        print(f"  Created DNS A record: {subdomain}.florianrolke.com → {COOLIFY_SERVER}")
+        print(f"  Created DNS A record: {domain} → {COOLIFY_SERVER}")
     else:
         print(f"  DNS warning: {r.text[:200]}")
 
@@ -188,13 +180,19 @@ def wait_for_live(domain: str, max_wait: int = 180):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--html", required=True, help="Path to HTML file")
-    parser.add_argument("--slug", required=True, help="Nginx slug (e.g. columbia.jfschachter)")
-    parser.add_argument("--domain", required=True, help="Full domain (e.g. columbia.jfschachter.florianrolke.com)")
+    parser.add_argument("--slug", required=True, help="Nginx slug (e.g. my-page)")
+    parser.add_argument("--domain", required=True, help="Full domain (e.g. my-page.yourdomain.com)")
     parser.add_argument("--no-wait", action="store_true", help="Skip SSL wait")
     args = parser.parse_args()
 
     if not Path(args.html).exists():
         print(f"ERROR: HTML file not found: {args.html}")
+        sys.exit(1)
+
+    missing = [n for n in ("DEPLOY_GITHUB_REPO", "GITHUB_TOKEN", "COOLIFY_APP_UUID", "COOLIFY_API_TOKEN",
+                           "SERVER_IP", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ZONE_ID") if not os.getenv(n)]
+    if missing:
+        print("ERROR: Deploy is not set up. Add to .env: " + ", ".join(missing))
         sys.exit(1)
 
     print(f"\n=== Deploying {args.domain} ===\n")
@@ -215,7 +213,7 @@ def main():
 
     # 5. Add DNS record
     print("\nCreating Cloudflare DNS record...")
-    create_cloudflare_dns(args.slug)
+    create_cloudflare_dns(args.domain)
 
     # 6. Wait for live
     if not args.no_wait:

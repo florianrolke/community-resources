@@ -15,8 +15,8 @@ description: Map conference speakers, exhibitors, sponsors, attendees, booth men
 ## Commands
 
 ```powershell
-python scripts/generate_event_queries.py --niche "manufactured housing" --event-name "MHI 2026 Congress & Expo" --year 2026 --companies "EXO Edge" "21st Mortgage Corporation" --people "Nikki Greenberg|Futurist" --output reports/mhi-contact-queries.csv
-python scripts/find_linkedin_profiles.py --input tests/fixtures/mhi_contacts.csv --output reports/mhi-linkedin-matches.csv
+python -m scripts.generate_event_queries --niche "manufactured housing" --event-name "MHI 2026 Congress & Expo" --year 2026 --companies "Example Homes" "Example Lender" --people "Jordan Testwell|Futurist" --output reports/mhi-contact-queries.csv
+python -m scripts.find_linkedin_profiles --input tests/fixtures/mhi_contacts.csv --output reports/mhi-linkedin-matches.csv
 ```
 
 ## Guardrails

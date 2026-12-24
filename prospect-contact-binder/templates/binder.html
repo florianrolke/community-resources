@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b3a5c;--deep:#0f2640;--gold:#c5985e;--gold-l:#dcb87e;--gold-t:#8a6230;--cream:#f9f7f3;--line:#e7e2d9;
+  --ink:#26313d;--mut:#66717e;--soft:#f3eee5;
+  --serif:'Cinzel','Trajan Pro',Georgia,serif;--sans:'Lato','Segoe UI',system-ui,Arial,sans-serif;
+  --shadow:0 2px 14px rgba(27,58,92,.07);--shadow-up:0 14px 34px rgba(27,58,92,.15)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Cover */
+.cover{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;
+  text-align:center;color:#fff;overflow:hidden;background:var(--deep)}
+.cover .photo{position:absolute;inset:0;background-size:cover;background-position:center 60%}
+.cover .shade{position:absolute;inset:0;background:
+  radial-gradient(ellipse 62% 58% at 50% 50%,rgba(10,26,46,.74),rgba(10,26,46,.34) 58%,rgba(10,26,46,0) 100%),
+  linear-gradient(180deg,rgba(10,26,46,.34),rgba(15,38,64,.12) 45%,rgba(10,26,46,.62))}
+.cover .inner{position:relative;padding:90px 24px;max-width:900px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase}
+.cover .eyebrow{color:var(--gold-l);margin-bottom:26px}
+.cover h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6.6vw,76px);line-height:1.1;letter-spacing:.07em;
+  text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 30px rgba(6,14,26,.45)}
+.rule{width:60px;height:1px;background:var(--gold-l);margin:30px auto}
+.cover .where{font-size:clamp(16px,2vw,19px);letter-spacing:.02em}
+.cover .intro{max-width:560px;margin:14px auto 0;color:rgba(255,255,255,.86);font-size:clamp(15px,1.7vw,17.5px)}
+.cover .enter{display:inline-block;margin-top:38px;background:var(--gold);color:#13233a;border:0;border-radius:4px;
+  padding:17px 40px;font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
+  transition:background .25s,transform .25s}
+.cover .enter:hover{background:var(--gold-l);transform:translateY(-2px)}
+.cover .credit{position:absolute;right:16px;bottom:12px;font-size:11px;color:rgba(255,255,255,.62);max-width:70vw;text-align:right}
+
+/* Head of the binder */
+main{display:flow-root}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+.head{position:relative;overflow:hidden;margin:34px 0 36px;padding:36px 42px;border-radius:20px;color:#fff;
+  background:linear-gradient(125deg,var(--deep) 0%,var(--navy) 62%,#2a5988 100%);box-shadow:0 10px 26px rgba(15,38,64,.18)}
+.head:after{content:"";position:absolute;right:-110px;top:-150px;width:430px;height:430px;border-radius:50%;background:rgba(255,255,255,.05)}
+.head>*{position:relative;z-index:1}
+.head .eyebrow{color:var(--gold-l);font-size:11px}
+.head h2{font-family:var(--serif);font-weight:500;font-size:clamp(22px,3vw,32px);letter-spacing:.04em;margin:8px 0 4px;text-wrap:balance}
+.head .where{color:rgba(255,255,255,.8)}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.tile{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 20px;min-width:122px}
+.tile b{display:block;font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
+.tile span{font-size:13px;color:rgba(255,255,255,.82)}
+.progress{margin-top:22px;display:flex;align-items:center;gap:16px;font-size:14px;color:rgba(255,255,255,.88)}
+.track{flex:1;max-width:460px;height:8px;border-radius:8px;background:rgba(255,255,255,.17);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:8px;background:var(--gold-l);transition:width .4s}
+
+/* Filters */
+.filters{position:sticky;top:0;z-index:20;background:rgba(249,247,243,.96);border-bottom:1px solid var(--line);margin-bottom:26px}
+.filters .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px;padding-bottom:14px}
+.filters input[type=search]{flex:1 1 240px;min-width:0}
+.filters input,.filters select{height:44px;padding:0 14px;background:#fff;border:1px solid #d9d2c5;border-radius:9px}
+.filters select{flex:0 1 auto;max-width:210px}
+.count{font-size:14px;color:var(--mut);white-space:nowrap;margin-left:4px}
+.count b{color:var(--navy);font-size:16px}
+.tool{height:44px;padding:0 17px;border-radius:9px;background:#fff;border:1px solid var(--navy);color:var(--navy);font-weight:700;font-size:14px}
+.tool:hover{background:var(--navy);color:#fff}
+
+/* Cards */
+.section{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:36px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.section h3{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.04em;color:var(--navy)}
+.section p{color:var(--mut);font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,372px),1fr));gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:box-shadow .25s,border-color .25s}
+.card:hover{border-color:var(--gold);box-shadow:var(--shadow-up)}
+.who{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center}
+.face{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:18px;
+  letter-spacing:.03em;color:#fff;background:var(--navy)}
+.face.t1{background:#8a6230}.face.t2{background:#4a6b57}.face.t3{background:#6b4f6b}
+.who h4{font-size:18.5px;font-weight:900;line-height:1.25;color:var(--deep);overflow-wrap:anywhere}
+.who .role{font-size:14.5px;color:var(--ink)}
+.who .org{font-size:14.5px;color:var(--gold-t);font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+.pill{font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:99px;background:#eef0f2;color:#4d5863}
+.pill.confirmed{background:#e4f2e8;color:#22673a}.pill.probable{background:#faf0da;color:#7d560f}.pill.weak{background:#f6e6e3;color:#94382a}
+.label{font-size:12.5px;font-weight:900;color:var(--navy);margin-bottom:3px}
+.why{margin-top:15px;font-size:15px}
+.msg{margin-top:15px;background:var(--soft);border-left:3px solid var(--gold);border-radius:4px 10px 10px 4px;padding:13px 15px}
+.msg .subj{font-weight:700;font-size:14.5px;margin-bottom:5px;overflow-wrap:anywhere}
+.msg .text{font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.msg .text p{white-space:pre-line}.msg .text p+p{margin-top:7px}
+.msg.short .text{max-height:7.1em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.more{background:none;border:0;padding:6px 0 0;font-size:13.5px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{flex:1 1 auto;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:9px;
+  border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.btn:hover{background:var(--soft)}
+.btn.main{background:var(--navy);color:#fff}.btn.main:hover{background:var(--deep)}
+.btn.ok{background:#22673a;border-color:#22673a;color:#fff}
+.foot-row{display:grid;grid-template-columns:auto 1fr;gap:9px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.status{height:42px;border-radius:9px;border:1px solid #d9d2c5;padding:0 10px;font-weight:700;font-size:14px;background:#fff}
+.status[data-s="Message sent"]{background:#e6eef8;border-color:#a9c2e0;color:#1d4677}
+.status[data-s="Replied"]{background:#faf0da;border-color:#e2c789;color:#76500c}
+.status[data-s="Meeting set"]{background:#e4f2e8;border-color:#9fcdae;color:#1f6036}
+.status[data-s="Not now"]{background:#eef0f2;border-color:#ccd2d8;color:#56616c}
+.note{height:42px;min-width:0;width:100%;border-radius:9px;border:1px solid #d9d2c5;padding:0 12px;font-size:14px;background:#fff}
+.empty{display:none;text-align:center;padding:60px 20px;color:var(--mut);font-size:16px}
+.gone{display:none!important}
+
+/* Companies */
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;padding:13px 20px;border-bottom:1px solid var(--line)}
+td{padding:12px 20px;border-bottom:1px solid #f0ebe1}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;color:var(--deep)}
+
+footer{margin:54px 0 0;padding:26px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--deep);color:#fff;padding:12px 22px;border-radius:10px;
+  font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  .wrap{padding:0 16px}.head{padding:26px 22px;border-radius:16px;margin-top:18px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{min-width:0;padding:10px 14px}.tile:first-child{grid-column:1/-1}
+  .filters{position:static}.filters select{flex:1 1 44%;max-width:none}.tool{flex:1 1 40%}.count{flex:1 1 100%;margin:0}
+  .progress{flex-direction:column;align-items:stretch;gap:8px}.track{max-width:none;flex:none}
+  .foot-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+@media print{
+  @page{size:letter;margin:11mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:10pt}
+  .cover{min-height:0;height:254mm;border-radius:0;break-after:page}
+  .cover .enter,.filters,.acts,.more,.toast{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .head{margin:0 0 8mm;padding:7mm 8mm;box-shadow:none}
+  .cards{grid-template-columns:1fr 1fr;gap:5mm}
+  .card{break-inside:avoid;box-shadow:none;padding:4mm;border-radius:8px}
+  .tiles{gap:2mm;margin-top:4mm}.tile{min-width:0;flex:1;padding:2mm 3.5mm}.tile b{font-size:16pt}.progress{margin-top:4mm}
+  .why,.pills,.foot-row{margin-top:2.5mm}.foot-row{padding-top:2.5mm}.msg{margin-top:2.5mm;padding:2.5mm 3.5mm}
+  .face{width:42px;height:42px;font-size:14px}.who{grid-template-columns:42px 1fr;gap:3mm}
+  .section{break-after:avoid;margin:6mm 0 4mm}
+  .msg.short .text{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .who h4{font-size:12pt}.who .role,.who .org,.why,.msg .text,.msg .subj{font-size:9pt;line-height:1.42}.msg .text p+p{margin-top:1.3mm}
+  .note::placeholder{color:transparent}
+  .why div{display:inline}.why .label:after{content:": "}.msg .label{display:none}.pill{font-size:8pt;padding:0 2.5mm}
+  .why,.pills,.msg{margin-top:2mm}.msg{padding:2mm 3.5mm}.foot-row{margin-top:2mm;padding-top:2mm}.status{font-size:9pt;padding:.4mm 3mm}
+  th,td{padding-top:2mm;padding-bottom:2mm;font-size:9.5pt}
+  .status{-webkit-appearance:none;appearance:none;height:auto;padding:1mm 3mm}
+  .note{border:0;border-bottom:1px solid #bbb;border-radius:0;height:auto}
+  .tablewrap{box-shadow:none}tr{break-inside:avoid}
+  footer{margin-top:8mm;padding-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="photo" {{HERO_STYLE}}></div><div class="shade"></div>
+  <div class="inner">
+    <p class="eyebrow">{{SUBTITLE}}</p>
+    <h1>{{COVER_TITLE}}</h1>
+    <div class="rule"></div>
+    <p class="where">{{WHERE}}</p>
+    <p class="intro">{{COVER_TEXT}}</p>
+    <a class="enter" href="#binder">Open the binder</a>
+  </div>
+  <p class="credit">{{CREDIT}}</p>
+</header>
+
+<main id="binder">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{{SUBTITLE}}</p>
+      <h2>{{TITLE}}</h2>
+      <p class="where">{{WHERE}}</p>
+      <div class="tiles">{{TILES}}</div>
+      <div class="progress"><span id="ptext"></span><div class="track"><i id="pbar"></i></div></div>
+    </div>
+  </div>
+
+  <div class="filters"><div class="wrap row">
+    <label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search">
+    <label class="sr" for="fg">List</label><select id="fg"></select>
+    <label class="sr" for="fc">Confidence</label><select id="fc"></select>
+    <label class="sr" for="fs">Status</label><select id="fs"></select>
+    <label class="sr" for="fh">Contact</label><select id="fh">
+      <option value="">Any contact</option><option value="email">Has an email</option><option value="li">Has a LinkedIn link</option></select>
+    <span class="count" aria-live="polite"><b id="n"></b> shown</span>
+    <button class="tool" id="print">Print</button><button class="tool" id="csv">Download list</button>
+  </div></div>
+
+  <div class="wrap">
+    <div id="lists"></div>
+    <p class="empty" id="empty">Nobody matches this search. Change a filter or search for another word.</p>
+    <footer>
+      <span>{{FOOTER}}</span>
+      <span>Nothing is sent from this page. "Write email" opens a draft in your own mail program.</span>
+      <span>Status and notes are saved in this browser only. "Download list" saves them in a file.</span>
+    </footer>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const DATA = {{DATA}};
+const STATUSES = ["Not contacted","Message sent","Replied","Meeting set","Not now"];
+const KEY = "binder:" + DATA.key;
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const people = [];
+const link = u => /^https?:\/\//i.test(u || "") ? u : "";
+
+function keep() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { toast("This browser does not save notes. Use Download list."); } }
+function toast(t) { const b = $("toast"); b.textContent = t; b.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove("on"), 2600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const a = el("textarea"); a.value = text; a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} a.remove(); return ok;
+  }
+}
+const state = p => Object.assign({ status: p.status, note: "" }, saved[p.id]);
+function setState(p, change) { saved[p.id] = Object.assign(state(p), change); keep(); progress(); }
+
+function card(p, tone) {
+  const c = el("article", "card"), s = state(p);
+  const who = el("div", "who"), t = el("div");
+  who.append(el("div", "face t" + tone, p.initials), t); who.firstChild.setAttribute("aria-hidden", "true");
+  t.append(el("h4", "", p.name), el("div", "role", p.title), el("div", "org", p.org));
+  const pills = el("div", "pills");
+  if (p.role) pills.append(el("span", "pill", p.role));
+  if (p.confidence) pills.append(el("span", "pill " + p.confidence, { confirmed: "Confirmed", probable: "Check first", weak: "Verify before writing" }[p.confidence] || p.confidence));
+  c.append(who, pills);
+  if (p.why) { const w = el("div", "why"); w.append(el("div", "label", "Why this person"), el("div", "", p.why)); c.append(w); }
+  if (p.message) {
+    const text = el("div", "text"); p.message.split(/\n\s*\n/).forEach(x => text.append(el("p", "", x)));
+    const m = el("div", "msg short"), more = el("button", "more", "Show the whole message");
+    m.append(el("div", "label", "First message"), el("div", "subj", p.subject), text, more);
+    more.setAttribute("aria-expanded", "false");
+    more.onclick = () => { const shut = m.classList.toggle("short"); more.textContent = shut ? "Show the whole message" : "Show less"; more.setAttribute("aria-expanded", String(!shut)); };
+    c.append(m);
+  }
+  const acts = el("div", "acts");
+  if (p.email && p.message) {
+    const a = el("a", "btn main", "Write email");
+    a.href = "mailto:" + encodeURIComponent(p.email).replace("%40", "@") + "?subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.message.replace(/\n/g, "\r\n"));
+    acts.append(a);
+  }
+  if (p.message) {
+    const b = el("button", "btn", "Copy message");
+    b.onclick = async () => { const ok = await copy(p.message); toast(ok ? "Message copied" : "Copy did not work. Select the text and copy it."); if (ok) { b.classList.add("ok"); b.textContent = "Copied"; setTimeout(() => { b.classList.remove("ok"); b.textContent = "Copy message"; }, 1800); } };
+    acts.append(b);
+  }
+  if (link(p.linkedin)) { const a = el("a", "btn", "LinkedIn"); a.href = p.linkedin; a.target = "_blank"; a.rel = "noopener noreferrer"; acts.append(a); }
+  else if (!p.email && link(p.website)) { const a = el("a", "btn", "Website"); a.href = p.website; a.target = "_blank"; a.rel = "noopener noreferrer"; acts.append(a); }
+  if (acts.children.length) c.append(acts);
+  const f = el("div", "foot-row"), st = el("select", "status"), nt = el("input", "note");
+  STATUSES.concat(STATUSES.includes(s.status) ? [] : [s.status]).forEach(x => st.append(el("option", "", x)));
+  st.value = s.status; st.dataset.s = s.status; st.setAttribute("aria-label", "Status of " + p.name);
+  st.onchange = () => { st.dataset.s = st.value; setState(p, { status: st.value }); };
+  nt.placeholder = "Your note"; nt.value = s.note; nt.setAttribute("aria-label", "Note about " + p.name);
+  nt.onchange = () => setState(p, { note: nt.value });
+  f.append(st, nt); c.append(f);
+  p.node = c; p.search = [p.name, p.title, p.org, p.role, p.why, p.subject, p.message, p.email].join(" ").toLowerCase();
+  return c;
+}
+
+DATA.lists.forEach((l, i) => {
+  const box = el("section"), h = el("div", "section");
+  h.append(el("h3", "", l.label)); if (l.blurb) h.append(el("p", "", l.blurb));
+  box.append(h); l.node = box;
+  if (l.people.length) {
+    const g = el("div", "cards");
+    l.people.forEach(p => { p.list = l.id; people.push(p); g.append(card(p, i % 4)); });
+    box.append(g);
+  }
+  if (l.companies.length) {
+    const w = el("div", "tablewrap"), t = el("table"), hd = el("thead"), hr = el("tr"), b = el("tbody");
+    ["Company", "Role at the event", "Website", "Confidence"].forEach(x => hr.append(el("th", "", x))); hd.append(hr);
+    l.companies.forEach(o => {
+      const r = el("tr"), a = el("td"), k = el("td");
+      if (link(o.website)) { const u = el("a", "", o.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")); u.href = o.website; u.target = "_blank"; u.rel = "noopener noreferrer"; a.append(u); }
+      if (o.confidence) k.append(el("span", "pill " + o.confidence, { confirmed: "Confirmed", probable: "Check first", weak: "Verify first" }[o.confidence] || o.confidence));
+      r.append(el("td", "", o.org), el("td", "", o.role), a, k); o.node = r; o.search = (o.org + " " + o.role).toLowerCase(); b.append(r);
+    });
+    t.append(hd, b); w.append(t); box.append(w); l.table = w;
+  }
+  $("lists").append(box);
+});
+
+function options(id, first, values) { $(id).append(new Option(first, "")); values.forEach(v => $(id).append(new Option(v[1], v[0]))); }
+options("fg", "All lists", DATA.lists.map(l => [l.id, l.label]));
+options("fc", "Any confidence", [["confirmed", "Confirmed"], ["probable", "Check first"], ["weak", "Verify first"]].filter(c => people.some(p => p.confidence === c[0])));
+options("fs", "Any status", STATUSES.map(s => [s, s]));
+
+function filter() {
+  const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean), g = $("fg").value, c = $("fc").value, s = $("fs").value, h = $("fh").value;
+  let n = 0, firms = 0, any = 0;
+  DATA.lists.forEach(l => {
+    let here = 0; const inList = !g || g === l.id;
+    l.people.forEach(p => {
+      const ok = inList && words.every(w => p.search.includes(w)) && (!c || p.confidence === c) && (!s || state(p).status === s)
+        && (!h || (h === "email" ? p.email : link(p.linkedin)));
+      p.node.classList.toggle("gone", !ok); if (ok) { here++; n++; }
+    });
+    l.companies.forEach(o => { const ok = inList && !s && !h && words.every(w => o.search.includes(w)) && (!c || o.confidence === c); o.node.classList.toggle("gone", !ok); if (ok) { here++; firms++; } });
+    l.node.classList.toggle("gone", !here); any += here;
+  });
+  $("n").textContent = n || !firms ? n + (n === 1 ? " person" : " people") : firms + (firms === 1 ? " company" : " companies"); $("empty").style.display = any ? "none" : "block";
+}
+function progress() {
+  const count = s => people.filter(p => state(p).status === s).length, todo = count("Not contacted"), aside = count("Not now"), done = people.length - todo;
+  $("ptext").textContent = (done - aside) + " contacted, " + (aside ? aside + " set aside, " : "") + todo + " to go";
+  $("pbar").style.width = (people.length ? done / people.length * 100 : 0) + "%";
+}
+["q", "fg", "fc", "fs", "fh"].forEach(i => $(i).addEventListener("input", filter));
+$("print").onclick = () => window.print();
+$("csv").onclick = () => {
+  const cols = ["list", "name", "title", "organization", "email", "linkedin", "confidence", "why", "subject", "message", "status", "note"];
+  const safe = v => { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const rows = people.map(p => { const s = state(p); return [p.list, p.name, p.title, p.org, p.email, p.linkedin, p.confidence, p.why, p.subject, p.message, s.status, s.note]; });
+  const blob = new Blob(["\ufeff" + [cols].concat(rows).map(r => r.map(safe).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = DATA.key + ".csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("List saved with status and notes");
+};
+filter(); progress();
+</script>
+</body>
+</html>
