@@ -1,0 +1,31 @@
+{
+  "title": [
+    "Your",
+    "Wins"
+  ],
+  "bar": [
+    "12 Members,",
+    "12 Reels"
+  ],
+  "headline": "Now They're Reels",
+  "line": "made from the posts you wrote in here.",
+  "steps": [
+    "YOU WIN",
+    "YOU POST IT",
+    "IT'S A REEL"
+  ],
+  "members": [
+    {"name": "Nora", "picture": "pictures/nora.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Marcus", "picture": "pictures/marcus.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Emma", "picture": "pictures/emma.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Walter", "picture": "pictures/walter.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Leo", "picture": "pictures/leo.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Mei", "picture": "pictures/mei.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Sam", "picture": "pictures/sam.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Hanna", "picture": "pictures/hanna.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Ada", "picture": "pictures/ada.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Ken", "picture": "pictures/ken.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Rosa", "picture": "pictures/rosa.jpg", "x": 0.5, "y": 0.46, "side": 0.9},
+    {"name": "Paul", "picture": "pictures/paul.jpg", "x": 0.5, "y": 0.46, "side": 0.9}
+  ]
+}

@@ -52,6 +52,9 @@ techniques that already have names, and with these names you can search for tuto
 | [SKILL.md](SKILL.md) | The instructions Claude Code follows to make such a reel with you. |
 | [kit/](kit/README.md) | The page that draws the film, the tools around it and an example. |
 
+**Next step:** [win-post-reels](../win-post-reels/) uses this kit to turn somebody's win into a reel: permission, facts,
+script, film, and a cover image with the people behind the wins.
+
 ## Get the files
 
 1. Open [github.com/florianrolke/community-resources](https://github.com/florianrolke/community-resources).

@@ -46,6 +46,7 @@ protection law and for every message sent. Test with invented data first.
 | [consistent-face-thumbnails](consistent-face-thumbnails/) | Make YouTube and LinkedIn thumbnails with the same face every time, from one photo of yourself, plus 3D infographic cards. Runs on Kie AI. |
 | [course-kinetic-text-video-skill](course-kinetic-text-video-skill/) | Course-style kinetic text Remotion/Codex video editing skill |
 | [kinetic-impact-reels](kinetic-impact-reels/) | How we make 30 to 35 second reels in which every stressed word lands on something you can see: style guide with numbers, 18 techniques by name, prompts, a checklist, a Claude Code skill and a small kit with a finished example. |
+| [win-post-reels](win-post-reels/) | Next step after kinetic-impact-reels: three Claude Code skills that turn a community member's win post into a true reel (permission, facts, script with a checker, film with the name covered) and a free cover image with everybody in circles. With a finished example. |
 | [luxury-video-overlay-skill](luxury-video-overlay-skill/) | Codex skill and Remotion kit for talking-head videos: green and gold overlay cards and full-screen statements. |
 | [meeting-clip-anonymizer](meeting-clip-anonymizer/) | Turn recorded calls into branded clips while anonymizing the other participant: voice pitch-shifted, face hidden, PII bleeped. |
 | [seedance-voice-remix](seedance-voice-remix/) | Turn AI-made clips into vertical shorts told in your own cloned voice: shot detection, caption detection, Fish Audio. |

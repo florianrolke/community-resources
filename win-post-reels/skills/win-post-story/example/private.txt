@@ -1,0 +1,4 @@
+# never in a picture, a caption or the voice. One per line. Keep this file on your computer
+Nora Example
+nora-example-1234
+Example Studio
