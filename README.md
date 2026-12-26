@@ -9,6 +9,12 @@ in your own `.env`. No resource ships with credentials.
 Some tools collect public data or contact people. You are responsible for the terms of the site, anti-spam and data
 protection law and for every message sent. Test with invented data first.
 
+## From the YouTube videos
+
+| Folder | What it does |
+|---|---|
+| [youtube-resources](youtube-resources/) | The free files from the videos, one folder per video. First one: [Can You Trust What AI Tells You?](youtube-resources/can-you-trust-what-ai-tells-you/) |
+
 ## Lead generation
 
 | Folder | What it does |
